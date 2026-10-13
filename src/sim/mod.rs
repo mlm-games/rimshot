@@ -338,10 +338,11 @@ fn run_clock(world: &mut World) {
 #[cfg(test)]
 mod arena_tests {
     use super::*;
-    use crate::sim::platform::Platform;
+    use crate::sim::platform::{self as sim_platform, Platform};
     use crate::sim::save::SaveGame;
     use crate::sim::state::{
         Arena, Choice, Field, Intents, Loadout, Owned, Panel, Phase, SfxQueue, Transition, WORLD,
+        break_system,
     };
 
     fn test_world() -> World {
@@ -405,6 +406,87 @@ mod arena_tests {
             .query_filtered::<Entity, With<Shot>>()
             .iter(world)
             .count()
+    }
+
+    /// Rimshot has no health bar, so a revive restocks the current level rather
+    /// than restoring hearts: same level, fresh targets, full shot budget.
+    #[test]
+    fn a_granted_revive_restocks_the_same_level() {
+        let mut world = test_world();
+        state::start_run(&mut world);
+        world.resource_mut::<state::RunState>().level = 3;
+        state::spawn_level(&mut world);
+        let level = world.resource::<state::RunState>().level;
+        let before = targets(&mut world);
+        assert!(before > 0);
+
+        state::end_run(&mut world);
+        break_system(&mut world);
+        assert!(
+            matches!(
+                world.resource::<state::RunState>().phase,
+                state::Phase::Break(_)
+            ),
+            "must wait for the ad before showing the death panel"
+        );
+        assert_ne!(
+            world.resource::<state::RunState>().panel,
+            state::Panel::Death,
+            "the death panel must not be up while the ad is still playing"
+        );
+        world.resource_mut::<Platform>().break_finished();
+        break_system(&mut world);
+        assert_eq!(
+            world.resource::<state::RunState>().panel,
+            state::Panel::Death
+        );
+
+        state::request_revive(&mut world);
+        assert!(world.resource::<state::RunState>().revive_pending);
+        assert_eq!(
+            world.resource::<Platform>().pending(),
+            Some(sim_platform::BreakKind::Rewarded)
+        );
+
+        world.resource_mut::<Platform>().note_reward_granted();
+        world.resource_mut::<Platform>().break_finished();
+        break_system(&mut world);
+
+        let resumed = world.resource::<state::RunState>();
+        assert_eq!(resumed.phase, state::Phase::Playing, "must resume playing");
+        assert!(!resumed.revive_pending);
+        assert_eq!(resumed.revives_left, state::MAX_REVIVES - 1, "one is spent");
+        assert_eq!(
+            resumed.level, level,
+            "a revive resumes the run, not a new one"
+        );
+        assert_eq!(
+            resumed.shots_left,
+            state::shots_budget(level),
+            "a revive refills the shot budget"
+        );
+        assert_eq!(
+            targets(&mut world),
+            before,
+            "and restocks the targets it had"
+        );
+    }
+
+    #[test]
+    fn a_declined_revive_ends_the_run() {
+        let mut world = test_world();
+        state::start_run(&mut world);
+        state::end_run(&mut world);
+        world.resource_mut::<Platform>().break_finished();
+        break_system(&mut world);
+        state::request_revive(&mut world);
+        world.resource_mut::<Platform>().break_finished();
+        break_system(&mut world);
+
+        let run = world.resource::<state::RunState>();
+        assert_eq!(run.phase, state::Phase::Menu);
+        assert_eq!(run.panel, state::Panel::Death);
+        assert_eq!(run.revives_left, 0);
     }
 
     fn clear_targets(world: &mut World) {

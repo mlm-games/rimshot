@@ -36,9 +36,25 @@ pub const TOUCH_SHADOW: Color = Color(0x2B, 0x1A, 0x14, 0x2E);
 pub const TOUCH_KNOB: Color = Color(0xFF, 0xFF, 0xFF, 0xFF);
 pub const TOUCH_KNOB_DARK: Color = Color(0xE8, 0xC4, 0x9E, 0xFF);
 pub const TOUCH_CENTER: Color = Color(0x2B, 0x1A, 0x14, 0xFF);
-pub const HEART_EMPTY: Color = Color(0x2B, 0x1A, 0x14, 0x3D);
+/// Glyphs have no alpha to fade against the cream chip, so the empty heart needs
+/// a solid colour rather than the translucent pips used previously.
+pub const HEART_EMPTY_SOLID: Color = Color(0xC9, 0xAE, 0x94, 0xFF);
 
 pub const FONT: &str = "Fredoka";
+
+/// Per-corner radii for hand-cut looking chrome. A single `border(..)` radius
+/// on every chip, card and button is the strongest "generated" tell in the UI:
+/// real drawn panels have corners that were pulled by hand and do not match.
+/// `seed` varies the irregularity per element so a row of chips is not a row
+/// of copies.
+pub fn hand_cut(r: f32, seed: u32) -> [Dp; 4] {
+    let wobble = |k: u32| -> Dp {
+        let bits = seed.wrapping_mul(0x9E37_79B9 ^ k.wrapping_mul(0x85EB_CA6B));
+        let frac = ((bits >> 16) & 0xFF) as f32 / 255.0 - 0.5;
+        Dp(r * (1.0 + frac * 0.34))
+    };
+    [wobble(1), wobble(2), wobble(3), wobble(4)]
+}
 
 pub fn mix(a: Color, b: Color, t: f32) -> Color {
     let t = t.clamp(0.0, 1.0);
@@ -68,15 +84,44 @@ pub fn rect(vp: [f32; 2], s: f32, anchor: [f32; 4], offset: [f32; 4]) -> Modifie
 }
 
 pub fn chip(bg: Color, s: f32) -> Modifier {
+    let seed = u32::from(bg.0) << 16 | u32::from(bg.1) << 8 | u32::from(bg.2);
     Modifier::new()
         .background(bg)
-        .border(Dp(2.5 * s), INK, Dp(14.0 * s))
+        .border_radii(Dp(2.5 * s), INK, hand_cut(14.0, seed ^ s_hash(s)))
         .padding_values(PaddingValues {
             left: Dp(14.0 * s),
             right: Dp(14.0 * s),
             top: Dp(6.0 * s),
             bottom: Dp(6.0 * s),
         })
+}
+
+/// Buttons take an explicit seed so neighbours are not near-identical.
+pub fn chunky_seeded(bg: Color, pad_x: f32, pad_y: f32, s: f32, seed: u32) -> Modifier {
+    Modifier::new()
+        .state_colors(StateColors {
+            default: bg,
+            hovered: lighten(bg, 0.08),
+            focused: lighten(bg, 0.04),
+            pressed: mix(bg, INK, 0.16),
+            disabled: mix(bg, INK, 0.30),
+            dragged: mix(bg, INK, 0.16),
+        })
+        .border_radii(Dp(3.0 * s), INK, hand_cut(16.0, seed))
+        .padding_values(PaddingValues {
+            left: Dp(pad_x * s),
+            right: Dp(pad_x * s),
+            top: Dp(pad_y * s),
+            bottom: Dp(pad_y * s),
+        })
+        .shadow_with_color(Dp(0.0), Dp(5.0 * s), BUTTON_SHADOW)
+        .align_items(AlignItems::CENTER)
+        .justify_content(JustifyContent::CENTER)
+        .focusable(true)
+}
+
+fn s_hash(s: f32) -> u32 {
+    (s * 997.0) as u32
 }
 
 pub fn chunky(bg: Color, pad_x: f32, pad_y: f32, s: f32) -> Modifier {
@@ -160,12 +205,12 @@ pub const ICON_BUTTON: f32 = 46.0;
 const ICON_GLYPH: f32 = 26.0;
 pub const MATERIAL_SYMBOLS: &str = "Material Symbols Outlined";
 
-pub fn icon(name: &str, size: f32, s: f32) -> View {
+pub fn icon(name: &str, size: f32, fill: Color, s: f32) -> View {
     repose_ui::Text(name.to_string())
         .size(Sp(size * s))
         .text_align(TextAlign::Center)
         .font_family(MATERIAL_SYMBOLS)
-        .color(INK)
+        .color(fill)
         .single_line()
         .overflow_visible()
         .modifier(Modifier::new())
@@ -181,7 +226,7 @@ pub fn icon_button(
     let mut m = Modifier::new()
         .size(Dp(ICON_BUTTON * s), Dp(ICON_BUTTON * s))
         .background(CREAM)
-        .border(Dp(3.0 * s), INK, Dp(12.0 * s))
+        .border_radii(Dp(3.0 * s), INK, hand_cut(12.0, 0x1CE_B00))
         .state_colors(StateColors {
             default: CREAM,
             hovered: lighten(CREAM, 0.06),
@@ -202,5 +247,5 @@ pub fn icon_button(
             move || sink.lock().unwrap().push(action)
         });
     }
-    RBox(m).child(icon(name, ICON_GLYPH, s))
+    RBox(m).child(icon(name, ICON_GLYPH, INK, s))
 }

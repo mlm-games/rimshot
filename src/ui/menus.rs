@@ -16,7 +16,7 @@ pub fn compose_main(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     .child((
         centered("RIMSHOT", 62.0, s),
         centered("HOLD TO CHARGE. LET GO TO BANK THE SHOT.", 18.0, s),
-        centered("CLEAR EVERY MARK BEFORE YOUR SHOTS RUN OUT.", 16.0, s),
+        centered("CLEAR EVERY MARK BEFORE YOUR SHOTS RUN OUT.", 18.0, s),
         chip_row("BEST", &ui.best.to_string(), GOLD, s),
         button("PLAY", GOLD, 34.0, s, UiAction::Play, sink, false),
         button(
@@ -49,7 +49,14 @@ pub fn compose_upgrade(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View
                 label_plain(Modifier::new(), upgrade.title(), 22.0, INK, s),
                 label_plain(Modifier::new(), upgrade.blurb(), 14.0, INK, s),
             ));
-            let m = chunky(CARD_TINTS[index % CARD_TINTS.len()], 20.0, 14.0, s).on_click({
+            let m = chunky_seeded(
+                CARD_TINTS[index % CARD_TINTS.len()],
+                20.0,
+                14.0,
+                s,
+                seed_of(upgrade.title(), CARD_TINTS[index % CARD_TINTS.len()]),
+            )
+            .on_click({
                 let sink = sink.clone();
                 move || sink.lock().unwrap().push(UiAction::Upgrade(index as u8))
             });
@@ -73,8 +80,9 @@ pub fn compose_death(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     let can_revive = ui.revives_left > 0 && !ui.revive_pending;
     let mut rows: Vec<View> = vec![
         centered("OUT OF SHOTS", 44.0, s),
-        chip_row("SCORE", &ui.score.to_string(), GOLD, s),
-        chip_row("LEVEL", &ui.level.to_string(), CYAN, s),
+        chip_row("SCORE", &ui.score.to_string(), SAND_LIT, s),
+        chip_row("LEVEL", &ui.level.to_string(), PLAYER, s),
+        chip_row("CHAIN", &format!("x{}", ui.chain), GREEN, s),
         chip_row("BEST", &ui.best.to_string(), CREAM, s),
     ];
     rows.push(if ui.record {
@@ -95,15 +103,26 @@ pub fn compose_death(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
         sink,
         !can_revive,
     ));
-    rows.push(button("RETRY", CYAN, 25.0, s, UiAction::Retry, sink, false));
+    rows.push(button(
+        "RETRY",
+        PLAYER,
+        25.0,
+        s,
+        UiAction::Retry,
+        sink,
+        false,
+    ));
     rows.push(button("MENU", CORAL, 20.0, s, UiAction::Menu, sink, false));
-    let content = Column(
-        Modifier::new()
-            .gap(Dp(10.0 * s))
-            .align_items(AlignItems::CENTER),
+    panel(
+        vp,
+        s,
+        Column(
+            Modifier::new()
+                .gap(Dp(10.0 * s))
+                .align_items(AlignItems::CENTER),
+        )
+        .child(rows),
     )
-    .child(rows);
-    panel(vp, s, content)
 }
 
 pub fn compose_pause(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
@@ -121,12 +140,22 @@ pub fn compose_pause(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     panel(vp, s, content)
 }
 
+/// Distinct corners per card so successive panels are not the same shape twice.
+fn seed_of(text: &str, bg: Color) -> u32 {
+    let mut h: u32 = 2_166_136_261;
+    for byte in text.bytes() {
+        h ^= u32::from(byte);
+        h = h.wrapping_mul(16_777_619);
+    }
+    h ^ (u32::from(bg.0) << 8 | u32::from(bg.2))
+}
+
 fn panel(vp: [f32; 2], s: f32, content: View) -> View {
     let card = RBox(
         Modifier::new()
             .align_self_center()
             .background(CREAM)
-            .border(Dp(4.0 * s), INK, Dp(24.0 * s))
+            .border_radii(Dp(4.0 * s), INK, hand_cut(24.0, 0x09E1_D0A5))
             .shadow_with_color(Dp(0.0), Dp(6.0 * s), BUTTON_SHADOW)
             .padding_values(PaddingValues {
                 left: Dp(44.0 * s),
@@ -171,7 +200,7 @@ fn button(
     sink: &Sink,
     disabled: bool,
 ) -> View {
-    let mut m = chunky(bg, 24.0, 11.0, s);
+    let mut m = chunky_seeded(bg, 24.0, 11.0, s, seed_of(text, bg));
     if disabled {
         m = m.disabled();
     } else {

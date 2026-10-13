@@ -177,8 +177,14 @@ fn panel(vp: [f32; 2], s: f32, content: View) -> View {
     .child(card)
 }
 
+/// Headings and the wordmark get display type; instructions, chip rows and
+/// button text stay plain so the page has a type hierarchy.
 fn centered(text: &str, size: f32, s: f32) -> View {
-    label_plain(Modifier::new(), text, size, INK, s)
+    if size >= 34.0 {
+        display(Modifier::new(), text, size, INK, s)
+    } else {
+        label_plain(Modifier::new(), text, size, INK, s)
+    }
 }
 
 fn chip_row(label_text: &str, value: &str, bg: Color, s: f32) -> View {

@@ -193,13 +193,35 @@ fn aim_guide(world: &mut World, vp: [f32; 2], s: f32, shake: Vec2) -> Option<Vie
     Some(ZStack(Modifier::new().fill_max_size()).child(layers))
 }
 
+/// Blocks are sandstone, so they get hand-cut corners and a lit top edge rather
+/// than a uniform rounded square. The seed is the block's position, so the same
+/// block keeps its shape across frames instead of jittering every tick.
 fn wall_layer(world: &mut World, vp: [f32; 2], s: f32, shake: Vec2) -> Vec<View> {
     world
         .resource::<Arena>()
         .walls
         .iter()
-        .map(|wall| {
+        .enumerate()
+        .map(|(index, wall)| {
             let half = wall.half;
+            let seed =
+                (wall.center.x as i32 as u32) << 8 | (wall.center.y as i32 as u32) ^ index as u32;
+            let lit = RBox(
+                palette::rect(
+                    vp,
+                    s,
+                    [0.0; 4],
+                    [
+                        wall.center.x - half.x * 0.74 + shake.x,
+                        wall.center.y - half.y + shake.y,
+                        wall.center.x + half.x * 0.74 + shake.x,
+                        wall.center.y - half.y * 0.62 + shake.y,
+                    ],
+                )
+                .background(palette::BLOCK_LIT)
+                .hit_passthrough(),
+            )
+            .child(repose_ui::Spacer());
             RBox(
                 palette::rect(
                     vp,
@@ -213,10 +235,10 @@ fn wall_layer(world: &mut World, vp: [f32; 2], s: f32, shake: Vec2) -> Vec<View>
                     ],
                 )
                 .background(BLOCK)
-                .border(Dp(2.5), INK, Dp(8.0))
+                .border_radii(Dp(2.5 * s), INK, palette::hand_cut(8.0, seed))
                 .hit_passthrough(),
             )
-            .child(repose_ui::Spacer())
+            .child((lit, repose_ui::Spacer()))
         })
         .collect()
 }

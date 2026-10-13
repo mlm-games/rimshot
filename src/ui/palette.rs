@@ -171,6 +171,26 @@ pub fn label_plain(m: Modifier, text: &str, size: f32, fill: Color, s: f32) -> V
         .modifier(m)
 }
 
+/// Display type for the title and section headings. Fredoka ships one weight, so
+/// the hierarchy has to come from tracking and stroke: tight tracking and a
+/// heavier faux-outline at display sizes, loosened as the size drops. Body and
+/// button text stay on `label_plain`, which is what makes these read as a
+/// separate tier rather than a bigger button.
+pub fn display(m: Modifier, text: &str, size: f32, fill: Color, s: f32) -> View {
+    let tracking = (size * -0.012).clamp(-1.2, 0.0);
+    repose_ui::Text(text.to_string())
+        .size(Sp(size * s))
+        .line_height(Sp(size * s * 1.02))
+        .letter_spacing(Sp(tracking * s))
+        .text_align(TextAlign::Center)
+        .font_family(FONT)
+        .color(fill)
+        .fill_and_stroke(0.028)
+        .single_line()
+        .overflow_visible()
+        .modifier(m)
+}
+
 pub fn disc(vp: [f32; 2], s: f32, at: [f32; 2], r: f32, color: Color) -> View {
     RBox(
         rect(

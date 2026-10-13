@@ -1,4 +1,3 @@
-
 mod audio;
 mod platform;
 
@@ -22,7 +21,8 @@ use web_time::{Duration, Instant};
 use crate::rigs::Rigs;
 use crate::sim::save::SaveGame;
 use crate::sim::state::{
-    Field, Intents, RunState, Transition, apply_intents, break_system, spawn_world,
+    Arena, Choice, Field, InputState, Intents, Loadout, Owned, Pivot, RunState, Transition,
+    apply_intents, break_system, pivot_entity, spawn_world,
 };
 use crate::sim::{platform as sim_platform, state};
 use crate::ui::palette;
@@ -35,9 +35,9 @@ use self::platform::PlatformHost;
 
 const FREDOKA_BOLD: &[u8] = include_bytes!("../../assets/fonts/Fredoka-Bold.ttf");
 
-const SHORTCUT_PAUSE: &str = "web-game.pause";
-const SHORTCUT_RESTART: &str = "web-game.restart";
-const SHORTCUT_CONFIRM: &str = "web-game.confirm";
+const SHORTCUT_PAUSE: &str = "rimshot.pause";
+const SHORTCUT_RESTART: &str = "rimshot.restart";
+const SHORTCUT_CONFIRM: &str = "rimshot.confirm";
 
 fn ensure_fonts() {
     static ONCE: std::sync::OnceLock<()> = std::sync::OnceLock::new();
@@ -87,7 +87,12 @@ impl App {
         sim.world.insert_resource(state::SfxQueue::default());
         sim.world.insert_resource(sim_platform::Platform::default());
         sim.world.insert_resource(Transition::default());
-        sim.world.insert_resource(state::Field::new(state::WORLD[0], state::WORLD[1]));
+        sim.world
+            .insert_resource(state::Field::new(state::WORLD[0], state::WORLD[1]));
+        sim.world.insert_resource(Loadout::default());
+        sim.world.insert_resource(Owned::default());
+        sim.world.insert_resource(Choice::default());
+        sim.world.insert_resource(Arena::default());
         spawn_world(&mut sim.world);
         let touch = TouchHandle::default();
         Self {
@@ -125,6 +130,7 @@ impl App {
             .insert_resource(Field::new(field[0], field[1]));
         self.feed_shortcuts();
         self.feed_input();
+        rebuild_arena_if_stale(&mut self.sim.world);
         self.platform
             .update(&mut self.sim.world, dt.as_secs_f32(), true);
         if !self.platform.suspends_gameplay() {
@@ -136,7 +142,7 @@ impl App {
         let steps = self.advance(dt);
         self.rigs.tick(steps);
         self.sync_audio(dt);
-        sync_shared_ui(&self.sim.world, &mut self.ui);
+        sync_shared_ui(&mut self.sim.world, &mut self.ui);
         self.compose(ctx)
     }
 
@@ -154,20 +160,39 @@ impl App {
         }
     }
 
+    /// Aim comes from the pointer where one exists, and from the key cluster
+    /// otherwise, so the game is fully playable on a keyboard with no mouse.
     fn feed_input(&mut self) {
+        if !self.sim.world.resource::<RunState>().playing() {
+            self.ui.touch.borrow_mut().release();
+            *self.sim.world.resource_mut::<InputState>() = InputState::default();
+            return;
+        }
+        let pointer = self.ui.touch.borrow();
+        let (held, pointer_target) = (pointer.held, pointer.target);
+        drop(pointer);
+
         let x = i32::from(self.key(PhysicalKey::KeyD) || self.key(PhysicalKey::ArrowRight))
             - i32::from(self.key(PhysicalKey::KeyA) || self.key(PhysicalKey::ArrowLeft));
         let y = i32::from(self.key(PhysicalKey::KeyS) || self.key(PhysicalKey::ArrowDown))
             - i32::from(self.key(PhysicalKey::KeyW) || self.key(PhysicalKey::ArrowUp));
-        let mut dir = Vec2::new(x as f32, y as f32) + self.ui.touch.borrow().value;
-        if dir.length() > 1.0 {
-            dir = dir.normalize();
+        let keys = Vec2::new(x as f32, y as f32);
+        let charging = held || self.key(PhysicalKey::Space);
+
+        let target = if keys != Vec2::ZERO {
+            pivot_pos(&mut self.sim.world).map(|pos| pos + keys.normalize_or_zero() * 200.0)
+        } else if pointer_target != Vec2::ZERO {
+            Some(pointer_target)
+        } else {
+            None
+        };
+
+        let mut aim = self.sim.world.resource_mut::<InputState>();
+        aim.charging = charging;
+        if let Some(target) = target {
+            aim.aim_target = target;
         }
-        let playing = self.sim.world.resource::<RunState>().playing();
-        if !playing {
-            self.ui.touch.borrow_mut().release();
-        }
-        self.sim.world.resource_mut::<state::InputState>().dir = dir;
+        self.ui.touch.borrow_mut().seed(aim.aim_target);
     }
 
     fn key(&self, key: PhysicalKey) -> bool {
@@ -183,6 +208,7 @@ impl App {
             UiAction::Menu => intents.menu = true,
             UiAction::Pause => intents.toggle_pause = true,
             UiAction::Mute => intents.toggle_mute = true,
+            UiAction::Upgrade(index) => intents.take_upgrade = Some(index),
         }
     }
 
@@ -269,6 +295,22 @@ impl App {
     }
 }
 
+fn pivot_pos(world: &mut bevy_ecs::world::World) -> Option<Vec2> {
+    let entity = pivot_entity(world)?;
+    let mut entity_mut = world.entity_mut(entity);
+    Some(entity_mut.get_mut::<Pivot>()?.pos)
+}
+
+/// The field follows the viewport but the block layout only changes on a level,
+/// so rebuild when either the size or the level moved since the last frame.
+fn rebuild_arena_if_stale(world: &mut bevy_ecs::world::World) {
+    let field = world.resource::<Field>().size();
+    let level = world.resource::<RunState>().level.max(1);
+    if world.resource::<Arena>().stale(field, level) {
+        world.resource_mut::<Arena>().rebuild(field, level);
+    }
+}
+
 fn prepare_viewport(sched: &Scheduler) -> [f32; 2] {
     let density = repose_core::locals::effective_density_scale().max(1e-6);
     if sched.size.0 == 0 || sched.size.1 == 0 {
@@ -300,13 +342,14 @@ impl AppRuntime {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn run_desktop() -> anyhow::Result<()> {
     let _ = env_logger::try_init();
     let mut runtime = AppRuntime {
         app: App::new(),
         previous: Instant::now(),
     };
-    repame_shell::run_desktop("Web Game", (1280, 720), move |sched, ctx| {
+    repame_shell::run_desktop("Rimshot", (1280, 720), move |sched, ctx| {
         runtime.view(sched, ctx)
     })
 }

@@ -1,4 +1,3 @@
-
 use repame_audio::{Audio, AudioChannel, CueDef, Variation, db_to_linear};
 
 use crate::sim::rng::Rng;
@@ -11,14 +10,25 @@ const SFX_DB: f32 = -6.0;
 impl SfxCue {
     pub fn name(self) -> &'static str {
         match self {
-            Self::Pickup => "pickup",
+            Self::Fire => "fire",
+            Self::Bank => "bank",
+            Self::Hit => "hit",
+            Self::Clear => "clear",
             Self::Ui => "ui",
             Self::Death => "death",
             Self::Revive => "revive",
         }
     }
 
-    const ALL: [SfxCue; 4] = [SfxCue::Pickup, SfxCue::Ui, SfxCue::Death, SfxCue::Revive];
+    const ALL: [SfxCue; 7] = [
+        SfxCue::Fire,
+        SfxCue::Bank,
+        SfxCue::Hit,
+        SfxCue::Clear,
+        SfxCue::Ui,
+        SfxCue::Death,
+        SfxCue::Revive,
+    ];
 }
 
 pub struct AudioDirector {
@@ -57,12 +67,18 @@ impl AudioDirector {
     }
 }
 
+/// `noise` rides the envelope twice so a shot reads as a crack rather than a
+/// tone with hiss on top; `sweep` bends the pitch after the tail starts, which
+/// is what makes the clear chime sound like it opens rather than pings.
 fn render_blip(cue: SfxCue, rng: &mut Rng) -> Vec<f32> {
-    let (frames, f0, f1, decay, noise) = match cue {
-        SfxCue::Pickup => (2200, 880.0, 1320.0, 0.16, 0.0),
-        SfxCue::Ui => (1600, 440.0, 660.0, 0.10, 0.0),
-        SfxCue::Death => (7000, 320.0, 90.0, 0.55, 0.35),
-        SfxCue::Revive => (6000, 330.0, 990.0, 0.45, 0.0),
+    let (frames, f0, f1, decay, noise, sweep) = match cue {
+        SfxCue::Fire => (2400, 620.0, 180.0, 0.26, 0.55, 0.0),
+        SfxCue::Bank => (1500, 1500.0, 900.0, 0.09, 0.25, 0.0),
+        SfxCue::Hit => (3000, 900.0, 240.0, 0.24, 0.45, 0.0),
+        SfxCue::Clear => (6000, 523.0, 1046.0, 0.16, 0.0, 0.0),
+        SfxCue::Ui => (1600, 440.0, 660.0, 0.10, 0.0, 0.0),
+        SfxCue::Death => (7000, 320.0, 90.0, 0.55, 0.35, 1.0),
+        SfxCue::Revive => (6000, 330.0, 990.0, 0.45, 0.0, 0.0),
     };
     let jitter = 0.98 + 0.04 * rng.randf();
     let mut out = Vec::with_capacity(frames);
@@ -70,7 +86,13 @@ fn render_blip(cue: SfxCue, rng: &mut Rng) -> Vec<f32> {
     for i in 0..frames {
         let t = i as f32 / frames as f32;
         let env = (-decay * 40.0 * t).exp();
-        let freq = (f0 + (f1 - f0) * t) * jitter;
+        let bend = if sweep > 0.0 {
+            let u = (t - 0.55).max(0.0) / 0.45;
+            1.0 - u * 0.35
+        } else {
+            1.0
+        };
+        let freq = (f0 + (f1 - f0) * t) * jitter * bend;
         phase += std::f32::consts::TAU * freq / RATE as f32;
         let mut s = phase.sin() * env;
         if noise > 0.0 {

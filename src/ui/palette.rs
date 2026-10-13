@@ -1,4 +1,3 @@
-
 use super::UiAction;
 use repose_core::prelude::{Color, Modifier, StateColors, View};
 use repose_core::text::TextAlign;
@@ -23,6 +22,7 @@ pub const TOUCH_SHADOW: Color = Color(0x1E, 0x2A, 0x4A, 0x22);
 pub const TOUCH_KNOB: Color = Color(0xFF, 0xFF, 0xFF, 0xFF);
 pub const TOUCH_KNOB_DARK: Color = Color(0xC9, 0xD8, 0xEE, 0xFF);
 pub const TOUCH_CENTER: Color = Color(0x1E, 0x2A, 0x4A, 0xFF);
+pub const HEART_EMPTY: Color = Color(0x1E, 0x2A, 0x4A, 0x33);
 
 pub const FONT: &str = "Fredoka";
 

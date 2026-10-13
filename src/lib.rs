@@ -1,4 +1,3 @@
-
 pub mod app;
 pub mod rigs;
 pub mod sim;
@@ -9,7 +8,7 @@ pub use app::App;
 #[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
 pub fn run() {
     if let Err(error) = app::run_desktop() {
-        eprintln!("web-game failed to start: {error:?}");
+        eprintln!("rimshot failed to start: {error:?}");
     }
 }
 
@@ -24,13 +23,13 @@ pub fn run() {
         let bridge = match playgama_bridge::load(Default::default()).await {
             Ok(bridge) => Some(bridge),
             Err(error) => {
-                log::warn!("web-game: {error}; running without a platform");
+                log::warn!("rimshot: {error}; running without a platform");
                 None
             }
         };
         playgama_bridge::set_game_loading_progress(100.0);
         if let Err(error) = app::run_web(bridge) {
-            eprintln!("web-game failed to start: {error:?}");
+            eprintln!("rimshot failed to start: {error:?}");
         }
     });
 }

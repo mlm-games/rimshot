@@ -1,20 +1,20 @@
 [package]
-name = "web-game"
+name = "rimshot"
 version = "0.1.0"
 edition = "2024"
-description = "web-game - a repame + repose arcade template for Poki and other web portals"
-repository = "https://github.com/mlm-games/web-game"
+description = "rimshot - a repame + repose arcade template for Poki and other web portals"
+repository = "https://github.com/mlm-games/rimshot"
 keywords = ["gamedev", "game", "2d", "repose", "repame"]
 categories = ["game-development"]
 rust-version = "1.98"
-default-run = "web-game"
+default-run = "rimshot"
 
 [lib]
-name = "web_game"
+name = "rimshot"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "web-game"
+name = "rimshot"
 path = "src/main.rs"
 
 [dependencies]

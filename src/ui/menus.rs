@@ -1,10 +1,11 @@
-
 use repose_core::prelude::{AlignItems, Color, Dp, Modifier, View};
 use repose_core::{JustifyContent, PaddingValues};
 use repose_ui::{Box as RBox, Column, ViewExt as _};
 
 use super::palette::*;
 use super::{SharedUi, Sink, UiAction};
+
+const CARD_TINTS: [Color; 3] = [GOLD, CYAN, GREEN];
 
 pub fn compose_main(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     let content = Column(
@@ -13,8 +14,9 @@ pub fn compose_main(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
             .align_items(AlignItems::CENTER),
     )
     .child((
-        centered("WEB GAME", 62.0, s),
-        centered("COLLECT ORBS BEFORE THE CLOCK RUNS OUT", 18.0, s),
+        centered("RIMSHOT", 62.0, s),
+        centered("HOLD TO CHARGE. LET GO TO BANK THE SHOT.", 18.0, s),
+        centered("CLEAR EVERY MARK BEFORE YOUR SHOTS RUN OUT.", 16.0, s),
         chip_row("BEST", &ui.best.to_string(), GOLD, s),
         button("PLAY", GOLD, 34.0, s, UiAction::Play, sink, false),
         button(
@@ -30,38 +32,77 @@ pub fn compose_main(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     panel(vp, s, content)
 }
 
+/// Three cards, one tap. Choosing is the only decision between bursts, so the
+/// panel has to be readable in under a second.
+pub fn compose_upgrade(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
+    let cards: Vec<View> = ui
+        .upgrades
+        .iter()
+        .enumerate()
+        .map(|(index, upgrade)| {
+            let body = Column(
+                Modifier::new()
+                    .gap(Dp(4.0 * s))
+                    .align_items(AlignItems::CENTER),
+            )
+            .child((
+                label_plain(Modifier::new(), upgrade.title(), 22.0, INK, s),
+                label_plain(Modifier::new(), upgrade.blurb(), 14.0, INK, s),
+            ));
+            let m = chunky(CARD_TINTS[index % CARD_TINTS.len()], 20.0, 14.0, s).on_click({
+                let sink = sink.clone();
+                move || sink.lock().unwrap().push(UiAction::Upgrade(index as u8))
+            });
+            RBox(m).child(body)
+        })
+        .collect();
+    let content = Column(
+        Modifier::new()
+            .gap(Dp(14.0 * s))
+            .align_items(AlignItems::CENTER),
+    )
+    .child((
+        centered("ARENA CLEAR", 44.0, s),
+        centered(&format!("LEVEL {} DONE. PICK ONE.", ui.level), 17.0, s),
+        Column(Modifier::new().gap(Dp(10.0 * s))).child(cards),
+    ));
+    panel(vp, s, content)
+}
+
 pub fn compose_death(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     let can_revive = ui.revives_left > 0 && !ui.revive_pending;
+    let mut rows: Vec<View> = vec![
+        centered("OUT OF SHOTS", 44.0, s),
+        chip_row("SCORE", &ui.score.to_string(), GOLD, s),
+        chip_row("LEVEL", &ui.level.to_string(), CYAN, s),
+        chip_row("BEST", &ui.best.to_string(), CREAM, s),
+    ];
+    rows.push(if ui.record {
+        centered("NEW RECORD", 21.0, s)
+    } else {
+        centered("", 21.0, s)
+    });
+    rows.push(button(
+        if ui.revive_pending {
+            "LOADING AD..."
+        } else {
+            "REVIVE (WATCH AD)"
+        },
+        GOLD,
+        25.0,
+        s,
+        UiAction::Revive,
+        sink,
+        !can_revive,
+    ));
+    rows.push(button("RETRY", CYAN, 25.0, s, UiAction::Retry, sink, false));
+    rows.push(button("MENU", CORAL, 20.0, s, UiAction::Menu, sink, false));
     let content = Column(
         Modifier::new()
             .gap(Dp(10.0 * s))
             .align_items(AlignItems::CENTER),
     )
-    .child((
-        centered("TIME UP", 56.0, s),
-        chip_row("SCORE", &ui.score.to_string(), GOLD, s),
-        chip_row("BEST", &ui.best.to_string(), CREAM, s),
-        if ui.record {
-            centered("NEW RECORD", 21.0, s)
-        } else {
-            centered("", 21.0, s)
-        },
-        button(
-            if ui.revive_pending {
-                "LOADING AD…"
-            } else {
-                "REVIVE (WATCH AD)"
-            },
-            GOLD,
-            25.0,
-            s,
-            UiAction::Revive,
-            sink,
-            !can_revive,
-        ),
-        button("RETRY", CYAN, 25.0, s, UiAction::Retry, sink, false),
-        button("MENU", CORAL, 20.0, s, UiAction::Menu, sink, false),
-    ));
+    .child(rows);
     panel(vp, s, content)
 }
 

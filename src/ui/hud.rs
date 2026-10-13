@@ -1,4 +1,3 @@
-
 use repose_core::prelude::{Color, Modifier, View};
 use repose_core::{AlignItems, Dp};
 use repose_ui::{Box as RBox, Row, Spacer, ViewExt as _, ZStack};
@@ -18,13 +17,10 @@ pub fn compose(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
     )
     .child((
         chip_view("SCORE", &ui.score.to_string(), GOLD, s),
-        chip_view(
-            "TIME",
-            &format!("{:02}", ui.time_left.ceil().max(0.0) as i32),
-            CREAM,
-            s,
-        ),
-        chip_view("BEST", &ui.best.to_string(), CREAM, s),
+        chip_view("LEVEL", &ui.level.to_string(), CYAN, s),
+        chip_view("LEFT", &ui.targets_left.to_string(), CREAM, s),
+        shots(ui, s),
+        chain(ui, s),
     ));
     let cluster = Row(rect(
         vp,
@@ -46,6 +42,42 @@ pub fn compose(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
         icon_button("menu", s, UiAction::Menu, sink, false),
     ));
     ZStack(Modifier::new().fill_max_size()).child(vec![chips, cluster])
+}
+
+/// The shot budget is the only resource in the game, so it gets a dedicated
+/// readout and turns coral once it is down to a couple of shots.
+fn shots(ui: &SharedUi, s: f32) -> View {
+    let low = ui.shots_left <= 3;
+    RBox(chip(if low { CORAL } else { CREAM }, s)).child(
+        Row(Modifier::new()
+            .gap(Dp(7.0 * s))
+            .align_items(AlignItems::CENTER))
+        .child((
+            label(Modifier::new(), "SHOTS", 15.0, CREAM, s),
+            label(
+                Modifier::new(),
+                &ui.shots_left.max(0).to_string(),
+                27.0,
+                CREAM,
+                s,
+            ),
+        )),
+    )
+}
+
+fn chain(ui: &SharedUi, s: f32) -> View {
+    if ui.chain < 2 {
+        return Spacer();
+    }
+    RBox(chip(GREEN, s)).child(
+        Row(Modifier::new()
+            .gap(Dp(7.0 * s))
+            .align_items(AlignItems::CENTER))
+        .child((
+            label(Modifier::new(), "CHAIN", 15.0, CREAM, s),
+            label(Modifier::new(), &format!("x{}", ui.chain), 27.0, CREAM, s),
+        )),
+    )
 }
 
 fn chip_view(label_text: &str, value: &str, bg: Color, s: f32) -> View {

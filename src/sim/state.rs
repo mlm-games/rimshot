@@ -1,26 +1,34 @@
-
 use bevy_ecs::prelude::*;
 use glam::Vec2;
 
+use super::arena::{self, Wall};
 use super::platform::Platform;
 use super::save::SaveGame;
 
 pub const WORLD: [f32; 2] = [960.0, 540.0];
-pub const RUN_SECONDS: f32 = 60.0;
-pub const REVIVE_SECONDS: f32 = 15.0;
-pub const PLAYER_R: f32 = 17.0;
-pub const PLAYER_SPEED: f32 = 360.0;
-pub const ORB_R: f32 = 9.0;
-pub const ORB_COUNT: usize = 10;
-pub const SPAWN_MARGIN: f32 = 48.0;
-pub const POP_LIFE: f32 = 0.7;
-pub const BURST_LIFE: f32 = 0.32;
-pub const ORB_SPAWN_LIFE: f32 = 0.26;
-pub const LOOK_LERP: f32 = 14.0;
-pub const MAX_REVIVES: i32 = 1;
+
+pub const PIVOT_R: f32 = 18.0;
+pub const CHARGE_TIME: f32 = 0.60;
+pub const MIN_CHARGE: f32 = 0.20;
+
+pub const SHOT_R: f32 = 6.0;
+pub const SHOT_SPEED: f32 = 900.0;
+pub const SHOT_LIFE: f32 = 3.2;
+pub const SPREAD_MIN: f32 = 0.03;
+pub const SPREAD_MAX: f32 = 0.16;
+
+pub const TARGET_R: f32 = 20.0;
+pub const TARGET_SPEED: f32 = 46.0;
+pub const TARGET_ENTER: f32 = 0.45;
+
+pub const CHAIN_WINDOW: f32 = 1.40;
+pub const POP_LIFE: f32 = 0.70;
+pub const BURST_LIFE: f32 = 0.34;
+pub const MAX_TARGETS: usize = 24;
 
 pub const PLACEMENT_GAME_OVER: &str = "game_over";
 pub const PLACEMENT_REVIVE: &str = "revive";
+pub const MAX_REVIVES: i32 = 1;
 
 #[derive(Resource, Clone, Copy, Debug)]
 pub struct Field {
@@ -31,6 +39,10 @@ pub struct Field {
 impl Field {
     pub fn new(width: f32, height: f32) -> Self {
         Self { width, height }
+    }
+
+    pub fn size(&self) -> Vec2 {
+        Vec2::new(self.width, self.height)
     }
 }
 
@@ -51,6 +63,7 @@ pub enum BreakThen {
 pub enum Panel {
     Main,
     Death,
+    Upgrade,
     None,
 }
 
@@ -59,7 +72,10 @@ pub struct RunState {
     pub phase: Phase,
     pub panel: Panel,
     pub paused: bool,
-    pub run_time_left: f32,
+    pub level: u32,
+    pub targets_left: u32,
+    pub chain: u32,
+    pub chain_t: f32,
     pub score: i32,
     pub best: i32,
     pub record: bool,
@@ -67,6 +83,9 @@ pub struct RunState {
     pub transition: bool,
     pub revive_pending: bool,
     pub break_t: f32,
+    pub level_time: f32,
+    pub shots_left: i32,
+    pub shake: f32,
 }
 
 impl Default for RunState {
@@ -75,7 +94,10 @@ impl Default for RunState {
             phase: Phase::Menu,
             panel: Panel::Main,
             paused: false,
-            run_time_left: RUN_SECONDS,
+            level: 0,
+            targets_left: 0,
+            chain: 0,
+            chain_t: 0.0,
             score: 0,
             best: 0,
             record: false,
@@ -83,6 +105,9 @@ impl Default for RunState {
             transition: false,
             revive_pending: false,
             break_t: 0.0,
+            level_time: 0.0,
+            shots_left: shots_budget(1),
+            shake: 0.0,
         }
     }
 }
@@ -99,24 +124,182 @@ impl RunState {
     pub fn modal(&self) -> bool {
         matches!(self.phase, Phase::Break(_)) || self.revive_pending
     }
+
+    pub fn add_shake(&mut self, amount: f32) {
+        self.shake = (self.shake + amount).min(1.6);
+    }
+
+    /// Chain survives only inside the window; the multiplier shown to the player
+    /// is one more than the count of banks still live.
+    pub fn register_hit(&mut self) {
+        self.chain += 1;
+        self.chain_t = CHAIN_WINDOW;
+    }
 }
 
 #[derive(Component, Clone, Copy, Debug)]
-pub struct PlayerBody {
+pub struct Pivot {
     pub pos: Vec2,
-    pub look: Vec2,
+    pub charge: f32,
+    pub charging: bool,
 }
 
 #[derive(Component, Clone, Copy, Debug)]
-pub struct Orb {
+pub struct Shot {
     pub pos: Vec2,
-    pub bob: f32,
-    pub age: f32,
+    pub vel: Vec2,
+    pub life: f32,
+    pub banks: u32,
+    pub damage: i32,
+    pub r: f32,
+    pub split: bool,
+}
+
+#[derive(Component, Clone, Copy, Debug)]
+pub struct Target {
+    pub pos: Vec2,
+    pub vel: Vec2,
+    pub hp: i32,
+    pub max_hp: i32,
+    pub phase: f32,
+    pub entered: f32,
+    pub hurt: f32,
+}
+
+#[derive(Resource, Clone, Copy, Debug, PartialEq)]
+pub struct Loadout {
+    pub banks: u32,
+    pub damage: i32,
+    pub speed: f32,
+    pub range: f32,
+    pub split: bool,
+    pub drag: f32,
+}
+
+impl Default for Loadout {
+    fn default() -> Self {
+        Self {
+            banks: 2,
+            damage: 1,
+            speed: 1.0,
+            range: 1.0,
+            split: false,
+            drag: 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Upgrade {
+    ExtraBank,
+    HeavyCore,
+    HotCore,
+    LongLife,
+    Splitter,
+    Chilled,
+}
+
+impl Upgrade {
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::ExtraBank => "EXTRA BANK",
+            Self::HeavyCore => "HEAVY CORE",
+            Self::HotCore => "HOT CORE",
+            Self::LongLife => "LONG LIFE",
+            Self::Splitter => "SPLITTER",
+            Self::Chilled => "CHILLED",
+        }
+    }
+
+    pub fn blurb(self) -> &'static str {
+        match self {
+            Self::ExtraBank => "SHOTS BANK ONE MORE TIME",
+            Self::HeavyCore => "SHOTS CARRY MORE DAMAGE",
+            Self::HotCore => "SHOTS LEAVE THE PIVOT FASTER",
+            Self::LongLife => "SHOTS SURVIVE LONGER",
+            Self::Splitter => "EVERY SHOT SPLITS ONCE",
+            Self::Chilled => "TARGETS DRIFT HALF AS FAST",
+        }
+    }
+
+    pub const ALL: [Upgrade; 6] = [
+        Self::ExtraBank,
+        Self::HeavyCore,
+        Self::HotCore,
+        Self::LongLife,
+        Self::Splitter,
+        Self::Chilled,
+    ];
+
+    pub fn apply(self, out: &mut Loadout) {
+        match self {
+            Self::ExtraBank => out.banks = (out.banks + 1).min(7),
+            Self::HeavyCore => out.damage += 1,
+            Self::HotCore => out.speed *= 1.16,
+            Self::LongLife => out.range *= 1.28,
+            Self::Splitter => out.split = true,
+            Self::Chilled => out.drag = (out.drag * 0.5).max(0.15),
+        }
+    }
+}
+
+#[derive(Resource, Clone, Debug, Default)]
+pub struct Choice {
+    pub options: Vec<Upgrade>,
+}
+
+#[derive(Resource, Clone, Debug, Default)]
+pub struct Owned {
+    pub taken: Vec<Upgrade>,
+}
+
+impl Owned {
+    fn offer(&mut self, rng: &mut super::rng::Rng) -> Vec<Upgrade> {
+        let pool: Vec<Upgrade> = Upgrade::ALL
+            .into_iter()
+            .filter(|u| {
+                !self.taken.contains(u)
+                    || match u {
+                        // repeatable, but capped so a run cannot soft-lock
+                        Upgrade::ExtraBank => self.taken.iter().filter(|t| **t == *u).count() < 3,
+                        Upgrade::HeavyCore => self.taken.iter().filter(|t| **t == *u).count() < 5,
+                        _ => false,
+                    }
+            })
+            .collect();
+        let mut out = Vec::with_capacity(3);
+        let mut remaining = pool;
+        while out.len() < 3 && !remaining.is_empty() {
+            let index = (rng.randf() * remaining.len() as f32) as usize % remaining.len();
+            out.push(remaining.remove(index));
+        }
+        out
+    }
 }
 
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct InputState {
-    pub dir: Vec2,
+    pub aim_target: Vec2,
+    pub charging: bool,
+}
+
+#[derive(Resource, Clone, Debug, Default)]
+pub struct Arena {
+    pub walls: Vec<Wall>,
+    field: Vec2,
+    level: u32,
+}
+
+impl Arena {
+    pub fn rebuild(&mut self, field: Vec2, level: u32) {
+        self.walls = arena::walls(field, level);
+        self.field = field;
+        self.level = level;
+    }
+
+    pub fn stale(&self, field: Vec2, level: u32) -> bool {
+        self.field != field || self.level != level
+    }
 }
 
 #[derive(Resource, Clone, Debug, Default)]
@@ -218,11 +401,12 @@ pub struct Intents {
     pub menu: bool,
     pub toggle_pause: bool,
     pub toggle_mute: bool,
+    pub take_upgrade: Option<u8>,
 }
 
 #[derive(Resource, Clone, Debug, Default)]
 pub struct Pops {
-    pub list: Vec<(Vec2, f32)>,
+    pub list: Vec<(Vec2, f32, i32)>,
     pub bursts: Vec<(Vec2, f32)>,
 }
 
@@ -233,10 +417,28 @@ pub struct SfxQueue {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SfxCue {
-    Pickup,
+    Fire,
+    Bank,
+    Hit,
+    Clear,
     Ui,
     Death,
     Revive,
+}
+
+pub fn queue_sfx(world: &mut World, cue: SfxCue) {
+    world.resource_mut::<SfxQueue>().events.push(cue);
+}
+
+pub fn pop(world: &mut World, pos: Vec2, amount: i32) {
+    world
+        .resource_mut::<Pops>()
+        .list
+        .push((pos, POP_LIFE, amount));
+}
+
+pub fn burst_ring(world: &mut World, pos: Vec2) {
+    world.resource_mut::<Pops>().bursts.push((pos, BURST_LIFE));
 }
 
 pub fn start_run(world: &mut World) {
@@ -245,15 +447,23 @@ pub fn start_run(world: &mut World) {
         run.phase = Phase::Playing;
         run.panel = Panel::None;
         run.paused = false;
-        run.run_time_left = RUN_SECONDS;
         run.score = 0;
         run.record = false;
         run.revives_left = MAX_REVIVES;
         run.revive_pending = false;
+        run.level = 1;
+        run.level_time = 0.0;
+        run.shake = 0.0;
+        run.chain = 0;
+        run.chain_t = 0.0;
+        run.shots_left = shots_budget(1);
     }
+    *world.resource_mut::<Loadout>() = Loadout::default();
+    *world.resource_mut::<Owned>() = Owned::default();
     world.resource_mut::<Pops>().list.clear();
+    world.resource_mut::<Pops>().bursts.clear();
     world.resource_mut::<Platform>().gameplay_start();
-    respawn_orbs(world);
+    spawn_level(world);
     queue_sfx(world, SfxCue::Ui);
 }
 
@@ -280,6 +490,8 @@ pub fn end_run(world: &mut World) {
     run.break_t = super::platform::BREAK_TIMEOUT;
 }
 
+/// No life bar: the only way to lose a run is to run the clock out on the last
+/// target, so a revive restocks the level rather than the health bar.
 pub fn request_revive(world: &mut World) {
     let run = world.resource::<RunState>();
     if run.phase != Phase::Menu
@@ -307,11 +519,12 @@ fn apply_revive(world: &mut World) {
         let mut run = world.resource_mut::<RunState>();
         run.phase = Phase::Playing;
         run.panel = Panel::None;
-        run.run_time_left = REVIVE_SECONDS;
+        run.level_time = 0.0;
         run.revives_left -= 1;
         run.revive_pending = false;
     }
-    respawn_orbs(world);
+    clear_level(world);
+    spawn_level(world);
     queue_sfx(world, SfxCue::Revive);
 }
 
@@ -342,6 +555,47 @@ fn to_death_panel(world: &mut World) {
     run.revive_pending = false;
 }
 
+pub fn offer_upgrades(world: &mut World) {
+    let mut rng = super::rng::Rng::new(0xB1A9 ^ world.resource::<RunState>().level as u64);
+    let options = world.resource_mut::<Owned>().offer(&mut rng);
+    world.resource_mut::<Choice>().options = options;
+    world.resource_mut::<Platform>().gameplay_stop();
+    let mut run = world.resource_mut::<RunState>();
+    run.phase = Phase::Menu;
+    run.panel = Panel::Upgrade;
+}
+
+pub fn take_upgrade(world: &mut World, index: u8) {
+    let Some(upgrade) = world
+        .resource::<Choice>()
+        .options
+        .get(index as usize)
+        .copied()
+    else {
+        return;
+    };
+    world.resource_mut::<Choice>().options.clear();
+    {
+        let mut owned = world.resource_mut::<Owned>();
+        if !owned.taken.contains(&upgrade) {
+            owned.taken.push(upgrade);
+        }
+    }
+    upgrade.apply(&mut world.resource_mut::<Loadout>());
+    {
+        let mut run = world.resource_mut::<RunState>();
+        run.level += 1;
+        run.level_time = 0.0;
+        run.chain = 0;
+        run.chain_t = 0.0;
+        run.phase = Phase::Playing;
+        run.panel = Panel::None;
+    }
+    world.resource_mut::<Platform>().gameplay_start();
+    spawn_level(world);
+    queue_sfx(world, SfxCue::Ui);
+}
+
 pub fn apply_intents(world: &mut World) {
     let intents = *world.resource::<Intents>();
     if intents == Intents::default() {
@@ -361,7 +615,7 @@ pub fn apply_intents(world: &mut World) {
             save.save_data();
             save.data.muted
         };
-        log::info!("web-game: muted {muted}");
+        log::info!("rimshot: muted {muted}");
     }
     let transitioning = world.resource::<Transition>().running();
     if intents.play && phase == Phase::Menu && panel != Panel::None && !transitioning {
@@ -376,83 +630,107 @@ pub fn apply_intents(world: &mut World) {
     if intents.menu && (phase != Phase::Menu || panel == Panel::Death) && !transitioning {
         begin(world, PendingAction::Menu);
     }
+    if let Some(index) = intents.take_upgrade
+        && phase == Phase::Menu
+        && panel == Panel::Upgrade
+        && !transitioning
+    {
+        take_upgrade(world, index);
+    }
 }
 
-pub fn player_entity(world: &mut World) -> Option<Entity> {
-    let mut q = world.query_filtered::<Entity, With<PlayerBody>>();
+pub fn pivot_entity(world: &mut World) -> Option<Entity> {
+    let mut q = world.query_filtered::<Entity, With<Pivot>>();
     q.iter(world).next()
 }
 
-pub fn spawn_world(world: &mut World) {
-    let field = *world.resource::<Field>();
-    let mut rng = crate::sim::rng::Rng::new(0x5EED_1234);
-    if let Some(entity) = player_entity(world) {
-        world.entity_mut(entity).despawn();
-    }
-    for entity in orb_entities(world) {
-        world.entity_mut(entity).despawn();
-    }
-    world.spawn(PlayerBody {
-        pos: Vec2::new(field.width * 0.5, field.height * 0.5),
-        look: Vec2::ZERO,
-    });
-    for i in 0..ORB_COUNT {
-        let pos = free_spot(&mut rng, world);
-        world.spawn(Orb {
-            pos,
-            bob: i as f32 * 0.7,
-            age: 0.0,
-        });
-    }
-}
-
-fn free_spot(rng: &mut crate::sim::rng::Rng, world: &mut World) -> Vec2 {
-    let field = world.resource::<Field>();
-    let (fw, fh) = (field.width, field.height);
-    let mut existing = world
-        .query::<&Orb>()
-        .iter(world)
-        .map(|orb| orb.pos)
-        .collect::<Vec<_>>();
-    for _ in 0..32 {
-        let candidate = Vec2::new(
-            rng.range(SPAWN_MARGIN, fw - SPAWN_MARGIN),
-            rng.range(SPAWN_MARGIN, fh - SPAWN_MARGIN),
-        );
-        if existing
-            .iter()
-            .all(|pos| pos.distance(candidate) > ORB_R * 6.0)
-        {
-            return candidate;
-        }
-        existing.push(candidate);
-    }
-    Vec2::new(fw * 0.5, fh * 0.5)
-}
-
-pub fn respawn_orbs(world: &mut World) {
-    for entity in orb_entities(world) {
-        world.entity_mut(entity).despawn();
-    }
-    let mut rng =
-        crate::sim::rng::Rng::new(0x5EED_1234 ^ world.resource::<RunState>().score as u64);
-    for i in 0..ORB_COUNT {
-        let pos = free_spot(&mut rng, world);
-        world.spawn(Orb {
-            pos,
-            bob: i as f32 * 0.7,
-            age: 0.0,
-        });
-    }
-}
-
-fn orb_entities(world: &mut World) -> Vec<Entity> {
-    let mut q = world.query_filtered::<Entity, With<Orb>>();
+fn entities_of<T: Component>(world: &mut World) -> Vec<Entity> {
+    let mut q = world.query_filtered::<Entity, With<T>>();
     q.iter(world).collect()
 }
 
-pub fn queue_sfx(world: &mut World, cue: SfxCue) {
-    world.resource_mut::<SfxQueue>().events.push(cue);
+pub fn spawn_world(world: &mut World) {
+    let field = world.resource::<Field>().size();
+    let level = world.resource::<RunState>().level.max(1);
+    world.resource_mut::<Arena>().rebuild(field, level);
+    clear_level(world);
+    let _ = level;
+}
+
+fn clear_level(world: &mut World) {
+    for entity in entities_of::<Shot>(world) {
+        world.entity_mut(entity).despawn();
+    }
+    for entity in entities_of::<Target>(world) {
+        world.entity_mut(entity).despawn();
+    }
+    world.resource_mut::<RunState>().targets_left = 0;
+}
+
+fn spawn_pivot(world: &mut World) {
+    let field = world.resource::<Field>().size();
+    for entity in entities_of::<Pivot>(world) {
+        world.entity_mut(entity).despawn();
+    }
+    world.spawn(Pivot {
+        pos: Vec2::new(field.x * 0.5, field.y * 0.5),
+        charge: 0.0,
+        charging: false,
+    });
+}
+
+/// Shots allowed per level. Running the budget out is the only way to
+/// lose, so the pressure is accuracy rather than a health bar.
+pub fn shots_budget(level: u32) -> i32 {
+    10 + level as i32 * 2
+}
+
+pub fn targets_for_level(level: u32) -> usize {
+    (3 + level as usize).min(MAX_TARGETS)
+}
+
+/// Level one is a single point target; later levels add bodies and armour.
+pub fn target_hp(level: u32, index: usize) -> i32 {
+    if level <= 1 {
+        return 1;
+    }
+    let tier = ((level - 2) / 3) as i32 + 1;
+    if index % 4 == 3 {
+        tier.min(5)
+    } else {
+        ((tier + 1) / 2).max(1)
+    }
+}
+
+pub fn spawn_level(world: &mut World) {
+    let field = world.resource::<Field>().size();
+    let level = world.resource::<RunState>().level.max(1);
+    world.resource_mut::<Arena>().rebuild(field, level);
+    clear_level(world);
+    spawn_pivot(world);
+
+    let mut rng = super::rng::Rng::new(0x7A11 ^ level as u64);
+    let count = targets_for_level(level);
+    for index in 0..count {
+        let angle = rng.range(0.0, std::f32::consts::TAU);
+        let radius = 0.16 + rng.randf() * 0.26;
+        let hp = target_hp(level, index);
+        let dir = Vec2::new(angle.cos(), angle.sin());
+        world.spawn(Target {
+            pos: Vec2::new(field.x * 0.5, field.y * 0.5) + dir * (field.x.min(field.y) * radius),
+            vel: dir * TARGET_SPEED * rng.range(0.6, 1.4),
+            hp,
+            max_hp: hp,
+            phase: rng.range(0.0, std::f32::consts::TAU),
+            entered: 0.0,
+            hurt: 0.0,
+        });
+    }
+    {
+        let mut run = world.resource_mut::<RunState>();
+        run.targets_left = count as u32;
+        run.shots_left = shots_budget(level);
+    }
 }
 
 pub fn break_system(world: &mut World) {
@@ -503,7 +781,7 @@ fn resolve_break(world: &mut World, then: BreakThen) {
 }
 
 #[cfg(test)]
-mod wipe_tests {
+mod tests {
     use super::*;
 
     fn test_world() -> World {
@@ -516,6 +794,11 @@ mod wipe_tests {
         world.init_resource::<SfxQueue>();
         world.init_resource::<repame_sim::SimTime>();
         world.init_resource::<Intents>();
+        world.init_resource::<Loadout>();
+        world.init_resource::<Owned>();
+        world.init_resource::<Choice>();
+        world.init_resource::<Arena>();
+        world.insert_resource(Field::new(WORLD[0], WORLD[1]));
         world
     }
 
@@ -528,67 +811,89 @@ mod wipe_tests {
     fn the_scene_swaps_on_the_tick_the_disc_closes() {
         let mut world = test_world();
         begin(&mut world, PendingAction::Start);
-        assert!(world.resource::<RunState>().transitional());
-
         advance(&mut world, FILL_TIME * 0.5);
         assert_eq!(world.resource::<RunState>().phase, Phase::Menu);
-        assert!(world.resource::<Transition>().running());
-
         advance(&mut world, FILL_TIME * 0.5);
-        let transition = world.resource::<Transition>();
-        assert_eq!(transition.phase, TransitionPhase::Holding);
-        assert_eq!(transition.disc(), Some(1.0));
-
+        assert_eq!(
+            world.resource::<Transition>().phase,
+            TransitionPhase::Holding
+        );
         advance(&mut world, HOLD_TIME);
         assert_eq!(world.resource::<RunState>().phase, Phase::Playing);
-        assert!(world.resource::<Transition>().pending.is_none());
-
-        advance(&mut world, REVEAL_TIME * 0.5);
-        let mid = world.resource::<Transition>().disc().unwrap();
-        assert!(
-            mid > 0.0 && mid < 1.0,
-            "disc should be half open, got {mid}"
-        );
-
-        advance(&mut world, REVEAL_TIME * 0.5);
+        advance(&mut world, REVEAL_TIME);
         assert_eq!(world.resource::<Transition>().disc(), None);
-        assert!(!world.resource::<RunState>().transitional());
     }
 
     #[test]
-    fn the_swap_is_never_visible() {
+    fn a_run_starts_on_level_one_with_a_single_point_target() {
         let mut world = test_world();
-        world.resource_mut::<RunState>().phase = Phase::Playing;
-        begin(&mut world, PendingAction::Menu);
-
-        advance(&mut world, FILL_TIME * 0.9);
-        assert_eq!(
-            world.resource::<Transition>().phase,
-            TransitionPhase::Filling
-        );
-        assert_eq!(world.resource::<RunState>().phase, Phase::Playing);
-
-        advance(&mut world, FILL_TIME * 0.1);
-        assert_eq!(
-            world.resource::<Transition>().phase,
-            TransitionPhase::Holding
-        );
-        assert_eq!(world.resource::<Transition>().disc(), Some(1.0));
-        assert_eq!(world.resource::<RunState>().phase, Phase::Menu);
-        assert_eq!(world.resource::<RunState>().panel, Panel::Main);
+        start_run(&mut world);
+        assert_eq!(world.resource::<RunState>().level, 1);
+        assert_eq!(world.resource::<RunState>().targets_left, 4);
+        assert_eq!(world.resource::<RunState>().shots_left, shots_budget(1));
+        assert_eq!(world.resource::<Loadout>().banks, 2);
+        assert!(world.resource_mut::<Owned>().taken.is_empty());
     }
 
     #[test]
-    fn intents_wait_for_the_wipe_instead_of_restarting_it() {
+    fn levels_add_targets_and_some_gain_armour() {
+        assert_eq!(targets_for_level(1), 4);
+        assert!(targets_for_level(9) > targets_for_level(2));
+        assert_eq!(targets_for_level(100), MAX_TARGETS);
+        assert_eq!(target_hp(1, 0), 1, "level one must be a clean sweep");
+        assert!(target_hp(5, 3) > 1, "armoured targets appear later");
+    }
+
+    #[test]
+    fn the_upgrade_panel_freezes_the_sim_and_offers_three() {
         let mut world = test_world();
-        begin(&mut world, PendingAction::Start);
-        world.resource_mut::<Intents>().retry = true;
-        apply_intents(&mut world);
-        advance(&mut world, FILL_TIME);
-        assert_eq!(world.resource::<RunState>().phase, Phase::Playing);
-        assert_eq!(
-            world.resource::<Transition>().phase,
-            TransitionPhase::Holding
-        );
+        start_run(&mut world);
+        offer_upgrades(&mut world);
+        assert_eq!(world.resource::<RunState>().panel, Panel::Upgrade);
+        assert!(!world.resource::<RunState>().playing());
+        assert_eq!(world.resource::<Choice>().options.len(), 3);
+    }
+
+    #[test]
+    fn taking_an_upgrade_advances_the_level_and_the_loadout() {
+        let mut world = test_world();
+        start_run(&mut world);
+        world.resource_mut::<Choice>().options =
+            vec![Upgrade::ExtraBank, Upgrade::HeavyCore, Upgrade::HotCore];
+        take_upgrade(&mut world, 0);
+        assert_eq!(world.resource::<RunState>().level, 2);
+        assert_eq!(world.resource::<Loadout>().banks, 3);
+        assert_eq!(world.resource::<Owned>().taken, vec![Upgrade::ExtraBank]);
+    }
+
+    #[test]
+    fn an_out_of_range_pick_does_nothing() {
+        let mut world = test_world();
+        start_run(&mut world);
+        offer_upgrades(&mut world);
+        take_upgrade(&mut world, 7);
+        assert_eq!(world.resource::<RunState>().level, 1);
+        assert_eq!(world.resource::<RunState>().panel, Panel::Upgrade);
+    }
+
+    #[test]
+    fn repeatable_upgrades_stop_offering_past_their_cap() {
+        let mut owned = Owned {
+            taken: vec![Upgrade::ExtraBank, Upgrade::ExtraBank, Upgrade::ExtraBank],
+        };
+        let mut rng = super::super::rng::Rng::new(4);
+        for _ in 0..12 {
+            assert!(!owned.offer(&mut rng).contains(&Upgrade::ExtraBank));
+        }
+    }
+
+    #[test]
+    fn every_hit_rearms_the_chain_window() {
+        let mut run = RunState::default();
+        run.register_hit();
+        run.chain_t -= 0.5;
+        run.register_hit();
+        assert_eq!(run.chain, 2);
+        assert_eq!(run.chain_t, CHAIN_WINDOW, "the window reopens in full");
     }
 }

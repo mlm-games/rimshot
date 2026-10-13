@@ -29,6 +29,7 @@ pub enum UiAction {
     Menu,
     Pause,
     Mute,
+    Upgrade(u8),
 }
 
 #[derive(Resource, Clone, Default)]
@@ -47,13 +48,16 @@ pub fn drain_actions(world: &mut World) -> Vec<UiAction> {
     }
 }
 
-pub type TouchHandle = Rc<RefCell<touch::TouchState>>;
+pub type TouchHandle = Rc<RefCell<touch::AimState>>;
 
 #[derive(Clone)]
 pub struct SharedUi {
     pub score: i32,
-    pub time_left: f32,
     pub best: i32,
+    pub level: u32,
+    pub targets_left: u32,
+    pub shots_left: i32,
+    pub chain: u32,
     pub record: bool,
     pub muted: bool,
     pub paused: bool,
@@ -65,6 +69,7 @@ pub struct SharedUi {
     pub viewport: Vec2,
     pub touch: TouchHandle,
     pub pops: Vec<PopView>,
+    pub upgrades: Vec<crate::sim::state::Upgrade>,
 }
 
 impl SharedUi {
@@ -85,8 +90,11 @@ impl Default for SharedUi {
     fn default() -> Self {
         Self {
             score: 0,
-            time_left: 0.0,
             best: 0,
+            level: 1,
+            targets_left: 0,
+            shots_left: crate::sim::state::shots_budget(1),
+            chain: 0,
             record: false,
             muted: false,
             paused: false,
@@ -98,17 +106,21 @@ impl Default for SharedUi {
             viewport: Vec2::new(DESIGN[0], DESIGN[1]),
             touch: Default::default(),
             pops: Vec::new(),
+            upgrades: Vec::new(),
         }
     }
 }
 
-pub fn sync_shared_ui(world: &World, ui: &mut SharedUi) {
+pub fn sync_shared_ui(world: &mut World, ui: &mut SharedUi) {
     let Some(run) = world.get_resource::<RunState>() else {
         return;
     };
     ui.score = run.score;
-    ui.time_left = run.run_time_left;
     ui.best = run.best;
+    ui.level = run.level.max(1);
+    ui.targets_left = run.targets_left;
+    ui.shots_left = run.shots_left;
+    ui.chain = run.chain;
     ui.record = run.record;
     ui.paused = run.paused;
     ui.modal = run.modal();
@@ -116,6 +128,9 @@ pub fn sync_shared_ui(world: &World, ui: &mut SharedUi) {
     ui.panel = run.panel;
     ui.revive_pending = run.revive_pending;
     ui.revives_left = run.revives_left;
+    if let Some(choice) = world.get_resource::<crate::sim::state::Choice>() {
+        ui.upgrades = choice.options.clone();
+    }
     if let Some(save) = world.get_resource::<SaveGame>() {
         ui.muted = save.data.muted;
     }
@@ -123,9 +138,10 @@ pub fn sync_shared_ui(world: &World, ui: &mut SharedUi) {
         ui.pops = pops
             .list
             .iter()
-            .map(|(pos, t)| PopView {
+            .map(|(pos, t, amount)| PopView {
                 pos: [pos.x, pos.y],
                 t: *t,
+                amount: *amount,
             })
             .collect();
     }
@@ -135,6 +151,7 @@ pub fn sync_shared_ui(world: &World, ui: &mut SharedUi) {
 pub struct PopView {
     pub pos: [f32; 2],
     pub t: f32,
+    pub amount: i32,
 }
 
 fn pops(ui: &SharedUi, s: f32, vp: [f32; 2]) -> View {
@@ -173,7 +190,7 @@ fn pops(ui: &SharedUi, s: f32, vp: [f32; 2]) -> View {
             )
             .child(label(
                 Modifier::new().alpha(alpha),
-                "+1",
+                &format!("+{}", pop.amount),
                 20.0 + 9.0 * (1.0 - frac),
                 CREAM,
                 s,
@@ -187,11 +204,12 @@ pub fn compose_root(ui: &SharedUi, sink: Sink) -> View {
     let s = ui.ui_scale();
     let vp = [ui.viewport.x, ui.viewport.y];
     let base = hud::compose(ui, s, vp, &sink);
-    let touch = touch::compose(ui, s, vp);
+    let touch = touch::compose(ui, s, ui.world_scale());
     let overlay = match ui.phase {
         Phase::Menu => match ui.panel {
             Panel::Main => menus::compose_main(ui, s, vp, &sink),
             Panel::Death => menus::compose_death(ui, s, vp, &sink),
+            Panel::Upgrade => menus::compose_upgrade(ui, s, vp, &sink),
             Panel::None => touch.clone(),
         },
         Phase::Break(BreakThen::Revive) if ui.revive_pending => {

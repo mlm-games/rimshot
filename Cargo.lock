@@ -3706,9 +3706,9 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "renamite-animation"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cddd61b13e89f7a38f592be921acb7cc0234d16566f20732997925582da69b44"
+checksum = "a0b3058c502f27ce7b83ab1527112963cc34a1a78e1eb3c01263f72ab80ef0f1"
 dependencies = [
  "glam 0.33.12",
  "renamite-geometry",
@@ -3717,13 +3717,14 @@ dependencies = [
 
 [[package]]
 name = "renamite-behavior-common"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3cf275849b859fb6fd5302ce93d876ce6cb76f43a72233a9721ee87940ebcb5"
+checksum = "339f127c5cc9a6b74d79a0f1e64c280d613cfc9643a730a564fe14f3f54dd733"
 dependencies = [
  "glam 0.33.12",
  "kurbo",
  "renamite-animation",
+ "renamite-geometry",
  "renamite-history",
  "renamite-machine",
  "renamite-model",
@@ -3734,9 +3735,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-geometry"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "15cb4294a1a7821f384713f7a3b1da865cf741185d66720357cf4aec49523f28"
+checksum = "2dbef9165384d6ca378a2637d24f291d3abbb94060ba385fe8c632c47c58dfc9"
 dependencies = [
  "glam 0.33.12",
  "kurbo",
@@ -3747,9 +3748,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-history"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bfa5ad9e2ee4e298e6d7a52a55523f98b3a22c3e234fcb5e47d77af979b5d0d"
+checksum = "b64a401858eff6cd65689f81141611d493fd5458e562d77aca605c7350eda2fa"
 dependencies = [
  "glam 0.33.12",
  "renamite-animation",
@@ -3764,9 +3765,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-ren"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "daea0d9435c8e4e0df61cee0b45e6289ce2bc5b88c012e995c1713e3ce99d1fd"
+checksum = "990a8ee9581056c5a4cedfd744ae7ecf33f7e3db25488040f202b8760ba99f92"
 dependencies = [
  "glam 0.33.12",
  "postcard",
@@ -3782,9 +3783,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-machine"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccbbe8b2a467fafe40a07b3fc40e8be08ac859d47df387bb7d11a07c3e009135"
+checksum = "a6664322573c3f82caa278a5756e21cf5c784ab1f904158943e728a84abbfd8b"
 dependencies = [
  "glam 0.33.12",
  "renamite-animation",
@@ -3797,9 +3798,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-model"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1aca67d3937c352b92b1bd26148087d37a5de0536000c9aac0db67e8dfb15e7"
+checksum = "c3b12db5c05858a5b273915bb111675c1934122ab45f50dce2c34e1e93d22e48"
 dependencies = [
  "glam 0.33.12",
  "kurbo",
@@ -3814,9 +3815,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-player"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4399933f944cdb5d3f2fc1bdce349311183ec87b92cd130aa348140a8ffa5a8"
+checksum = "70a752a76e6a429d263f96eacd9d387f31819c6dfcf9dc4687800d503f428087"
 dependencies = [
  "glam 0.33.12",
  "kurbo",
@@ -3830,9 +3831,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-player-ui"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "900611e0d55a25234beec169636ddb10747dc65e698be66b419d565925f626b0"
+checksum = "e5aac17448999bdc576ae7ed1c2032ac3e23a7f2704b5495ee02fe219d585c4b"
 dependencies = [
  "glam 0.33.12",
  "renamite-behavior-common",
@@ -3845,9 +3846,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-render-bridge"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd6f770b94c1c5a9bce327da45f3266910bfea9824dbe6a23e96a50fbde0551c"
+checksum = "f6e5adb8b9fbaeb92af9444bb1476f0211d43e4116910351f5041f3a7a271bb1"
 dependencies = [
  "glam 0.33.12",
  "kurbo",
@@ -3864,9 +3865,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-text"
-version = "0.3.10"
+version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fcc6e1bdbb8ea1e04a5c49ea8cede4130f8835d96c392f3a91e82b90ce5a051c"
+checksum = "a7b50d313439db6ee11f843fd5e09d96cac5b1fcf7ac1903c1353cdec78d9624"
 dependencies = [
  "kurbo",
  "repose-text",
@@ -3983,9 +3984,9 @@ dependencies = [
 
 [[package]]
 name = "repose-app"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb468c002b010be1353c9c6c8631554dc799c66cbd1dde8e72c68852deb129a5"
+checksum = "f77c8f4cd885686615ea9a822fe384b34c0fbe598fb5dbb8b684ffc3dbc0089d"
 dependencies = [
  "log",
  "repose-core",
@@ -4008,9 +4009,9 @@ dependencies = [
 
 [[package]]
 name = "repose-core"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ea9e62628200b5d1dde793a456ef5bca74e3ffcf268fba36e0773052f5ff7b9"
+checksum = "200650fd0142060dc8cb47d8a9096e4afea2642662841d51440f5db8cda93be5"
 dependencies = [
  "accesskit",
  "log",
@@ -4024,9 +4025,9 @@ dependencies = [
 
 [[package]]
 name = "repose-devtools"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7eef75c64fdc388b79a0efe2b74c31250665a639e7379740e78b161c236d9b00"
+checksum = "0c1b90d4ffbd6ceb079842c26ea8ee04b80e515d3be4ca50a43859845c724015"
 dependencies = [
  "repose-core",
  "web-time",
@@ -4035,9 +4036,9 @@ dependencies = [
 
 [[package]]
 name = "repose-macros"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3f34d18b5de371b9b2f6630ae060e523cab237228f26a42435812d501551e98"
+checksum = "61bf000572cb87f492d17701321a47416b9772786b7750ceba3665f4b601ca31"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4046,9 +4047,9 @@ dependencies = [
 
 [[package]]
 name = "repose-navigation"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b2cff639e66008d8480495195bc87f1dde25732552d90abbe916bcc67e233f8"
+checksum = "1fa1fe0178215ae3d0a6eca6f312e79ef01e14997cb9a0ec73aeb798ed8076c2"
 dependencies = [
  "log",
  "repose-core",
@@ -4059,9 +4060,9 @@ dependencies = [
 
 [[package]]
 name = "repose-platform"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "566ae98ebf3ce72d61682a87b97e13370504fb1120a86e13ac65b77788c9eb9a"
+checksum = "6999c25502dd1518eb1b5a5717e95f4d6218a6270ec8ea4f0694f37a05e30129"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -4095,9 +4096,9 @@ dependencies = [
 
 [[package]]
 name = "repose-render-wgpu"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6bd6f1bad7ec07174727645591263718486357d9a3503d789b94954a3bf2d6c6"
+checksum = "c717614ac608200e89cfe7ef4735760b7814d4a156432bf2389ffdfc4ec06eec"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4116,9 +4117,9 @@ dependencies = [
 
 [[package]]
 name = "repose-text"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aafac77abf17b7ee766e835322a66737ffc2fdca2223b1b4e7f15e01b7e784f5"
+checksum = "a38d7ecc36b3fbedad89ea0be16b22802cab587b1564a45f6f216d7ce406ec4d"
 dependencies = [
  "font-awl",
  "js-sys",
@@ -4135,9 +4136,9 @@ dependencies = [
 
 [[package]]
 name = "repose-tree"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "420b72fc3501e672a22e9c87df173deec017aea35a8e0119eb5ce77d9f1c092a"
+checksum = "2c4ddfb48815aeb2d3bfcd2761a79eb9fdd6a55e0ed3a0387e5dcfbf65c5f6fe"
 dependencies = [
  "log",
  "rapidhash",
@@ -4150,9 +4151,9 @@ dependencies = [
 
 [[package]]
 name = "repose-ui"
-version = "0.31.18"
+version = "0.31.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68412d99be2cc361da5432fe739a1cd5de5c9126605d3be400876ff0f5b67d2a"
+checksum = "50a6e8bb7cfaa71373e48047b86296b951f4fe073df20e5872e36f25232b05ff"
 dependencies = [
  "log",
  "repose-core",
@@ -4163,6 +4164,36 @@ dependencies = [
  "unicode-segmentation",
  "web-time",
  "webbrowser",
+]
+
+[[package]]
+name = "rimshot"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bevy_ecs",
+ "env_logger",
+ "game-utils",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
+ "getrandom 0.4.3",
+ "glam 0.33.12",
+ "log",
+ "playgama-bridge",
+ "rand",
+ "repame-actors",
+ "repame-audio",
+ "repame-shell",
+ "repame-sim",
+ "repose-core",
+ "repose-platform",
+ "repose-text",
+ "repose-ui",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-time",
 ]
 
 [[package]]
@@ -5314,36 +5345,6 @@ dependencies = [
  "log",
  "once_cell",
  "pkg-config",
-]
-
-[[package]]
-name = "web-game"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bevy_ecs",
- "env_logger",
- "game-utils",
- "getrandom 0.2.17",
- "getrandom 0.3.4",
- "getrandom 0.4.3",
- "glam 0.33.12",
- "log",
- "playgama-bridge",
- "rand",
- "repame-actors",
- "repame-audio",
- "repame-shell",
- "repame-sim",
- "repose-core",
- "repose-platform",
- "repose-text",
- "repose-ui",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-time",
 ]
 
 [[package]]

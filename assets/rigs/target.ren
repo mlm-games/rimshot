@@ -2,7 +2,7 @@
 RenFile(
     format_version: 1,
     meta: Meta(
-        name: "coin",
+        name: "target",
         author: "",
         generator: "renamite",
     ),
@@ -16,7 +16,7 @@ RenFile(
             SerdeSlot(
                 value: Some(Composition(
                     name: "Imported SVG",
-                    size: (42, 42),
+                    size: (72, 72),
                     rate: FrameRate(
                         num: 60,
                         den: 1,
@@ -51,7 +51,15 @@ RenFile(
                             version: 1,
                         ),
                         SerKey(
-                            idx: 8,
+                            idx: 9,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 12,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 16,
                             version: 1,
                         ),
                     ],
@@ -188,27 +196,27 @@ RenFile(
                         base: VectorPath(
                             anchors: [
                                 Anchor(
-                                    pos: DVec2(6.75, 10.75),
-                                    tan_in: DVec2(0.0, 2.2089996337890625),
-                                    tan_out: DVec2(0.0, -2.2089996337890625),
+                                    pos: DVec2(41.5, 38.0),
+                                    tan_in: DVec2(0.0, -3.037567138671875),
+                                    tan_out: DVec2(0.0, 3.037567138671875),
                                     mode: Symmetric,
                                 ),
                                 Anchor(
-                                    pos: DVec2(10.75, 6.75),
-                                    tan_in: DVec2(-2.2089996337890625, 0.0),
-                                    tan_out: DVec2(2.2089996337890625, 0.0),
+                                    pos: DVec2(36.0, 43.5),
+                                    tan_in: DVec2(3.037567138671875, 0.0),
+                                    tan_out: DVec2(-3.037567138671875, 0.0),
                                     mode: Symmetric,
                                 ),
                                 Anchor(
-                                    pos: DVec2(14.75, 10.75),
-                                    tan_in: DVec2(0.0, -2.2089996337890625),
-                                    tan_out: DVec2(0.0, 2.2089996337890625),
+                                    pos: DVec2(30.5, 38.0),
+                                    tan_in: DVec2(0.0, 3.037567138671875),
+                                    tan_out: DVec2(0.0, -3.037567138671875),
                                     mode: Symmetric,
                                 ),
                                 Anchor(
-                                    pos: DVec2(10.75, 14.75),
-                                    tan_in: DVec2(2.2089996337890625, 0.0),
-                                    tan_out: DVec2(-2.2089996337890625, 0.0),
+                                    pos: DVec2(36.0, 32.5),
+                                    tan_in: DVec2(-3.037567138671875, 0.0),
+                                    tan_out: DVec2(3.037567138671875, 0.0),
                                     mode: Symmetric,
                                 ),
                             ],
@@ -263,9 +271,9 @@ RenFile(
                         paint: Solid(
                             color: Animated(
                                 base: Color(
-                                    r: 1.0,
-                                    g: 0.9725490196078431,
-                                    b: 0.9176470588235294,
+                                    r: 0.16862745098039217,
+                                    g: 0.10196078431372549,
+                                    b: 0.0784313725490196,
                                     a: 1.0,
                                 ),
                                 keyframes: [],
@@ -290,6 +298,10 @@ RenFile(
                         ),
                         SerKey(
                             idx: 7,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 8,
                             version: 1,
                         ),
                     ],
@@ -373,34 +385,102 @@ RenFile(
                         base: VectorPath(
                             anchors: [
                                 Anchor(
-                                    pos: DVec2(5.75, 20.75),
-                                    tan_in: DVec2(0.0, 8.284000396728516),
-                                    tan_out: DVec2(0.0, -8.284000396728516),
-                                    mode: Symmetric,
+                                    pos: DVec2(48.0, 38.0),
+                                    tan_in: DVec2(0.0, -6.627416610717773),
+                                    tan_out: DVec2(0.0, 6.627418518066406),
+                                    mode: Smooth,
                                 ),
                                 Anchor(
-                                    pos: DVec2(20.75, 5.75),
-                                    tan_in: DVec2(-8.284000396728516, 0.0),
-                                    tan_out: DVec2(8.284000396728516, 0.0),
-                                    mode: Symmetric,
+                                    pos: DVec2(36.0, 50.0),
+                                    tan_in: DVec2(6.627418518066406, 0.0),
+                                    tan_out: DVec2(-6.627416610717773, 0.0),
+                                    mode: Smooth,
                                 ),
                                 Anchor(
-                                    pos: DVec2(35.75, 20.75),
-                                    tan_in: DVec2(0.0, -8.284000396728516),
-                                    tan_out: DVec2(0.0, 8.284000396728516),
-                                    mode: Symmetric,
+                                    pos: DVec2(24.0, 38.0),
+                                    tan_in: DVec2(0.0, 6.627418518066406),
+                                    tan_out: DVec2(0.0, -6.627416610717773),
+                                    mode: Smooth,
                                 ),
                                 Anchor(
-                                    pos: DVec2(20.75, 35.75),
-                                    tan_in: DVec2(8.284000396728516, 0.0),
-                                    tan_out: DVec2(-8.284000396728516, 0.0),
-                                    mode: Symmetric,
+                                    pos: DVec2(36.0, 26.0),
+                                    tan_in: DVec2(-6.627416610717773, 0.0),
+                                    tan_out: DVec2(6.627418518066406, 0.0),
+                                    mode: Smooth,
                                 ),
                             ],
                             closed: true,
                         ),
                         keyframes: [],
                     ))),
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Stroke",
+                    parent: Some(SerKey(
+                        idx: 5,
+                        version: 1,
+                    )),
+                    children: [],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 1.0,
+                        keyframes: [],
+                    ),
+                    kind: Style(Stroke(
+                        paint: Solid(
+                            color: Animated(
+                                base: Color(
+                                    r: 0.16862745098039217,
+                                    g: 0.10196078431372549,
+                                    b: 0.0784313725490196,
+                                    a: 1.0,
+                                ),
+                                keyframes: [],
+                            ),
+                        ),
+                        width: Animated(
+                            base: 4.0,
+                            keyframes: [],
+                        ),
+                        cap: Butt,
+                        join: Miter,
+                        dash: None,
+                        miter_limit: Animated(
+                            base: 4.0,
+                            keyframes: [],
+                        ),
+                        profile: None,
+                    )),
                 )),
                 version: 1,
             ),
@@ -445,49 +525,17 @@ RenFile(
                         keyframes: [],
                     ),
                     kind: Style(Fill(
-                        paint: Gradient(Gradient(
-                            kind: Linear,
-                            start: Animated(
-                                base: DVec2(4.0, 3.0),
+                        paint: Solid(
+                            color: Animated(
+                                base: Color(
+                                    r: 1.0,
+                                    g: 0.9529411764705882,
+                                    b: 0.8627450980392157,
+                                    a: 1.0,
+                                ),
                                 keyframes: [],
                             ),
-                            end: Animated(
-                                base: DVec2(38.0, 39.0),
-                                keyframes: [],
-                            ),
-                            stops: Animated(
-                                base: GradientStops([
-                                    GradientStop(
-                                        offset: 0.0,
-                                        color: Color(
-                                            r: 0.9725490196078431,
-                                            g: 0.7254901960784313,
-                                            b: 0.19607843137254902,
-                                            a: 1.0,
-                                        ),
-                                    ),
-                                    GradientStop(
-                                        offset: 0.55,
-                                        color: Color(
-                                            r: 0.8784313725490196,
-                                            g: 0.6078431372549019,
-                                            b: 0.12156862745098039,
-                                            a: 1.0,
-                                        ),
-                                    ),
-                                    GradientStop(
-                                        offset: 1.0,
-                                        color: Color(
-                                            r: 0.7294117647058823,
-                                            g: 0.44313725490196076,
-                                            b: 0.06274509803921569,
-                                            a: 1.0,
-                                        ),
-                                    ),
-                                ]),
-                                keyframes: [],
-                            ),
-                        )),
+                        ),
                         rule: NonZero,
                     )),
                 )),
@@ -501,10 +549,6 @@ RenFile(
                         version: 1,
                     )),
                     children: [
-                        SerKey(
-                            idx: 9,
-                            version: 1,
-                        ),
                         SerKey(
                             idx: 10,
                             version: 1,
@@ -554,7 +598,7 @@ RenFile(
                 value: Some(Node(
                     name: "Path",
                     parent: Some(SerKey(
-                        idx: 8,
+                        idx: 9,
                         version: 1,
                     )),
                     children: [],
@@ -594,28 +638,217 @@ RenFile(
                         base: VectorPath(
                             anchors: [
                                 Anchor(
-                                    pos: DVec2(1.75, 20.75),
-                                    tan_in: DVec2(0.0, 10.493000030517578),
-                                    tan_out: DVec2(0.0, -10.493000030517578),
-                                    mode: Symmetric,
+                                    pos: DVec2(19.0, 19.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
                                 ),
                                 Anchor(
-                                    pos: DVec2(20.75, 1.75),
-                                    tan_in: DVec2(-10.493000030517578, 0.0),
-                                    tan_out: DVec2(10.493000030517578, 0.0),
-                                    mode: Symmetric,
+                                    pos: DVec2(53.0, 19.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
                                 ),
                                 Anchor(
-                                    pos: DVec2(39.75, 20.75),
-                                    tan_in: DVec2(0.0, -10.493000030517578),
-                                    tan_out: DVec2(0.0, 10.493000030517578),
-                                    mode: Symmetric,
+                                    pos: DVec2(53.0, 30.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
                                 ),
                                 Anchor(
-                                    pos: DVec2(20.75, 39.75),
-                                    tan_in: DVec2(10.493000030517578, 0.0),
-                                    tan_out: DVec2(-10.493000030517578, 0.0),
-                                    mode: Symmetric,
+                                    pos: DVec2(19.0, 30.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
+                                ),
+                            ],
+                            closed: true,
+                        ),
+                        keyframes: [],
+                    ))),
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Fill",
+                    parent: Some(SerKey(
+                        idx: 9,
+                        version: 1,
+                    )),
+                    children: [],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 0.8500000238418579,
+                        keyframes: [],
+                    ),
+                    kind: Style(Fill(
+                        paint: Solid(
+                            color: Animated(
+                                base: Color(
+                                    r: 1.0,
+                                    g: 0.5411764705882353,
+                                    b: 0.7843137254901961,
+                                    a: 1.0,
+                                ),
+                                keyframes: [],
+                            ),
+                        ),
+                        rule: NonZero,
+                    )),
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Path",
+                    parent: Some(SerKey(
+                        idx: 1,
+                        version: 1,
+                    )),
+                    children: [
+                        SerKey(
+                            idx: 13,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 14,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 15,
+                            version: 1,
+                        ),
+                    ],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 1.0,
+                        keyframes: [],
+                    ),
+                    kind: Group,
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Path",
+                    parent: Some(SerKey(
+                        idx: 12,
+                        version: 1,
+                    )),
+                    children: [],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 1.0,
+                        keyframes: [],
+                    ),
+                    kind: Shape(Path(Animated(
+                        base: VectorPath(
+                            anchors: [
+                                Anchor(
+                                    pos: DVec2(14.0, 14.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
+                                ),
+                                Anchor(
+                                    pos: DVec2(58.0, 14.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
+                                ),
+                                Anchor(
+                                    pos: DVec2(58.0, 58.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
+                                ),
+                                Anchor(
+                                    pos: DVec2(14.0, 58.0),
+                                    tan_in: DVec2(0.0, 0.0),
+                                    tan_out: DVec2(0.0, 0.0),
+                                    mode: Corner,
                                 ),
                             ],
                             closed: true,
@@ -629,7 +862,7 @@ RenFile(
                 value: Some(Node(
                     name: "Stroke",
                     parent: Some(SerKey(
-                        idx: 8,
+                        idx: 12,
                         version: 1,
                     )),
                     children: [],
@@ -669,23 +902,23 @@ RenFile(
                         paint: Solid(
                             color: Animated(
                                 base: Color(
-                                    r: 0.11764705882352941,
-                                    g: 0.16470588235294117,
-                                    b: 0.2901960784313726,
+                                    r: 0.16862745098039217,
+                                    g: 0.10196078431372549,
+                                    b: 0.0784313725490196,
                                     a: 1.0,
                                 ),
                                 keyframes: [],
                             ),
                         ),
                         width: Animated(
-                            base: 3.5,
+                            base: 5.0,
                             keyframes: [],
                         ),
                         cap: Butt,
-                        join: Miter,
+                        join: Round,
                         dash: None,
                         miter_limit: Animated(
-                            base: 10.0,
+                            base: 4.0,
                             keyframes: [],
                         ),
                         profile: None,
@@ -697,7 +930,7 @@ RenFile(
                 value: Some(Node(
                     name: "Fill",
                     parent: Some(SerKey(
-                        idx: 8,
+                        idx: 12,
                         version: 1,
                     )),
                     children: [],
@@ -738,8 +971,193 @@ RenFile(
                             color: Animated(
                                 base: Color(
                                     r: 1.0,
-                                    g: 0.788235294117647,
-                                    b: 0.23529411764705882,
+                                    g: 0.37254901960784315,
+                                    b: 0.6352941176470588,
+                                    a: 1.0,
+                                ),
+                                keyframes: [],
+                            ),
+                        ),
+                        rule: NonZero,
+                    )),
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Path",
+                    parent: Some(SerKey(
+                        idx: 1,
+                        version: 1,
+                    )),
+                    children: [
+                        SerKey(
+                            idx: 17,
+                            version: 1,
+                        ),
+                        SerKey(
+                            idx: 18,
+                            version: 1,
+                        ),
+                    ],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 1.0,
+                        keyframes: [],
+                    ),
+                    kind: Group,
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Path",
+                    parent: Some(SerKey(
+                        idx: 16,
+                        version: 1,
+                    )),
+                    children: [],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 1.0,
+                        keyframes: [],
+                    ),
+                    kind: Shape(Path(Animated(
+                        base: VectorPath(
+                            anchors: [
+                                Anchor(
+                                    pos: DVec2(53.0, 64.0),
+                                    tan_in: DVec2(0.000003814697265625, -2.3195953369140625),
+                                    tan_out: DVec2(-0.00000762939453125, 2.3195953369140625),
+                                    mode: Corner,
+                                ),
+                                Anchor(
+                                    pos: DVec2(36.0, 68.19999694824219),
+                                    tan_in: DVec2(9.388835906982422, 0.0),
+                                    tan_out: DVec2(-9.388835906982422, 0.0),
+                                    mode: Symmetric,
+                                ),
+                                Anchor(
+                                    pos: DVec2(19.0, 64.0),
+                                    tan_in: DVec2(0.0000057220458984375, 2.3195953369140625),
+                                    tan_out: DVec2(-0.0000019073486328125, -2.3195953369140625),
+                                    mode: Corner,
+                                ),
+                                Anchor(
+                                    pos: DVec2(36.0, 59.79999923706055),
+                                    tan_in: DVec2(-9.38884162902832, 0.0),
+                                    tan_out: DVec2(9.388843536376953, 0.0),
+                                    mode: Smooth,
+                                ),
+                            ],
+                            closed: true,
+                        ),
+                        keyframes: [],
+                    ))),
+                )),
+                version: 1,
+            ),
+            SerdeSlot(
+                value: Some(Node(
+                    name: "Fill",
+                    parent: Some(SerKey(
+                        idx: 16,
+                        version: 1,
+                    )),
+                    children: [],
+                    visible: true,
+                    locked: false,
+                    transform: AnimatedTransform(
+                        anchor: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        position: Animated(
+                            base: DVec2(0.0, 0.0),
+                            keyframes: [],
+                        ),
+                        scale: Animated(
+                            base: DVec2(100.0, 100.0),
+                            keyframes: [],
+                        ),
+                        rotation: Animated(
+                            base: Angle(0.0),
+                            keyframes: [],
+                        ),
+                        skew: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                        skew_axis: Animated(
+                            base: 0.0,
+                            keyframes: [],
+                        ),
+                    ),
+                    opacity: Animated(
+                        base: 0.25,
+                        keyframes: [],
+                    ),
+                    kind: Style(Fill(
+                        paint: Solid(
+                            color: Animated(
+                                base: Color(
+                                    r: 0.16862745098039217,
+                                    g: 0.10196078431372549,
+                                    b: 0.0784313725490196,
                                     a: 1.0,
                                 ),
                                 keyframes: [],

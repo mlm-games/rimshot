@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="95" height="95" viewBox="0 0 95 95">
-  <title>web-game rigs</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>kickback impact ring</title>
   <g id="Layer_1" data-name="Layer 1">
-    <path d="M3.5 47.5 C3.5 23.199 23.199 3.5 47.5 3.5 C71.801 3.5 91.5 23.199 91.5 47.5 C91.5 71.801 71.801 91.5 47.5 91.5 C23.199 91.5 3.5 71.801 3.5 47.5 Z" fill="none" stroke="#fff8ea" stroke-width="4" stroke-miterlimit="10"/>
+    <circle cx="64" cy="64" r="52" fill="none" stroke="#2B1A14" stroke-width="7" stroke-opacity="0.5"/>
+    <circle cx="64" cy="64" r="46" fill="none" stroke="#FFF3DC" stroke-width="9"/>
+    <circle cx="64" cy="64" r="34" fill="none" stroke="#FFE066" stroke-width="6" stroke-opacity="0.8"/>
   </g>
 </svg>

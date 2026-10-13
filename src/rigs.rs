@@ -12,25 +12,22 @@ use crate::sim::state::{
     Arena, BURST_LIFE, InputState, Pivot, Pops, RunState, SHOT_R, Shot, TARGET_ENTER, TARGET_R,
     Target,
 };
-use crate::ui::palette::{self, CYAN, GOLD, INK, SKY_DARK};
+use crate::ui::palette::{self, BLOCK, CYAN, GOLD, INK, PLAYER_LIT};
 
 const BACKDROP: &str = include_str!("../assets/rigs/backdrop.ren");
-const BLOB: &str = include_str!("../assets/rigs/blob.ren");
-const BLOB_PUPILS: &str = include_str!("../assets/rigs/blob_pupils.ren");
-const COIN: &str = include_str!("../assets/rigs/coin.ren");
+const TURRET: &str = include_str!("../assets/rigs/turret.ren");
+const PELLET: &str = include_str!("../assets/rigs/pellet.ren");
 const BURST: &str = include_str!("../assets/rigs/burst.ren");
-const GRUNT: &str = include_str!("../assets/rigs/grunt.ren");
+const TARGET: &str = include_str!("../assets/rigs/target.ren");
 
 const SHOT_SLOTS: usize = 24;
 const TARGET_SLOTS: usize = 24;
 const BURST_SLOTS: usize = 16;
 const AIM_DOTS: usize = 6;
-const PUPIL_LOOK: f32 = 2.6;
 
 pub struct Rigs {
     backdrop: PlayerHostRef,
     pivot: PlayerHostRef,
-    pivot_pupils: PlayerHostRef,
     shots: Vec<PlayerHostRef>,
     targets: Vec<PlayerHostRef>,
     bursts: Vec<PlayerHostRef>,
@@ -50,10 +47,9 @@ impl Rigs {
         };
         Self {
             backdrop: rig("backdrop", BACKDROP),
-            pivot: rig("blob", BLOB),
-            pivot_pupils: rig("blob_pupils", BLOB_PUPILS),
-            shots: (0..SHOT_SLOTS).map(|_| rig("coin", COIN)).collect(),
-            targets: (0..TARGET_SLOTS).map(|_| rig("grunt", GRUNT)).collect(),
+            pivot: rig("turret", TURRET),
+            shots: (0..SHOT_SLOTS).map(|_| rig("pellet", PELLET)).collect(),
+            targets: (0..TARGET_SLOTS).map(|_| rig("target", TARGET)).collect(),
             bursts: (0..BURST_SLOTS).map(|_| rig("burst", BURST)).collect(),
         }
     }
@@ -63,7 +59,7 @@ impl Rigs {
             return;
         }
         let dt = f64::from(steps) / 60.0;
-        for host in [&self.backdrop, &self.pivot, &self.pivot_pupils]
+        for host in [&self.backdrop, &self.pivot]
             .into_iter()
             .chain(&self.shots)
             .chain(&self.targets)
@@ -92,18 +88,9 @@ impl Rigs {
         if let Some(guide) = aim_guide(world, vp, s, shake) {
             layers.push(guide);
         }
-        if let Some((pos, charge, look)) = pivot_body(world) {
+        if let Some((pos, charge)) = pivot_body(world) {
             let size = crate::sim::state::PIVOT_R * (1.0 + 0.05 * charge) * 2.0;
             layers.push(actor(&self.pivot, pos + shake, size, 1.0, vp, s, ctx));
-            layers.push(actor(
-                &self.pivot_pupils,
-                pos + shake + look * PUPIL_LOOK,
-                size,
-                1.0,
-                vp,
-                s,
-                ctx,
-            ));
         }
         ZStack(
             Modifier::new()
@@ -162,40 +149,46 @@ fn actors(
     layers
 }
 
-/// The dotted aim line plus a charge bead. In a banking game the player has to
-/// read the heading before the shot exists, so this has to be drawn even when
-/// nothing is in flight.
+/// In a banking game the player must read the heading before the shot exists,
+/// so this stays drawn even with nothing in flight, and it gets louder and
+/// longer as the shot fills.
 fn aim_guide(world: &mut World, vp: [f32; 2], s: f32, shake: Vec2) -> Option<View> {
     if !world.resource::<RunState>().playing() {
         return None;
     }
     let entity = crate::sim::state::pivot_entity(world)?;
     let target = world.resource::<InputState>().aim_target;
-    let charge = world.get::<Pivot>(entity)?.charge;
-    let pos = world.get::<Pivot>(entity)?.pos;
+    let pivot = world.get::<Pivot>(entity)?;
+    let charge = pivot.charge;
+    let pos = pivot.pos;
     let dir = (target - pos).normalize_or_zero();
     if dir == Vec2::ZERO {
         return None;
     }
-    let mut layers: Vec<View> = Vec::with_capacity(AIM_DOTS + 2);
+    let reach = 34.0 + charge * 30.0 * AIM_DOTS as f32;
+    let mut layers: Vec<View> = Vec::with_capacity(AIM_DOTS + 3);
     for index in 0..AIM_DOTS {
-        let at = pos + dir * (crate::sim::state::PIVOT_R + 26.0 + index as f32 * 30.0);
-        layers.push(palette::disc(
-            vp,
-            s,
-            (at + shake).to_array(),
-            4.0 - index as f32 * 0.4,
-            CYAN,
-        ));
+        let frac = index as f32 / AIM_DOTS as f32;
+        let at = pos + dir * (crate::sim::state::PIVOT_R + 26.0 + frac * reach);
+        let radius = 5.0 - frac * 1.8 + charge * 1.5;
+        let tint = palette::mix(CYAN, GOLD, charge * frac);
+        layers.push(palette::disc(vp, s, (at + shake).to_array(), radius, tint));
     }
-    let bead = pos + dir * (crate::sim::state::PIVOT_R + 26.0 + charge * 30.0 * AIM_DOTS as f32);
-    layers.push(palette::disc(vp, s, (bead + shake).to_array(), 7.0, GOLD));
+    let bead = pos + dir * (crate::sim::state::PIVOT_R + 22.0 + reach);
     layers.push(palette::disc(
         vp,
         s,
+        (bead + shake).to_array(),
+        8.0 + 3.5 * charge,
+        GOLD,
+    ));
+    layers.push(palette::ring(
+        vp,
+        s,
         (pos + shake).to_array(),
-        crate::sim::state::PIVOT_R + 3.0,
-        INK,
+        crate::sim::state::PIVOT_R + 6.0 + 6.0 * charge,
+        3.0,
+        if charge > 0.02 { GOLD } else { PLAYER_LIT },
     ));
     Some(ZStack(Modifier::new().fill_max_size()).child(layers))
 }
@@ -219,7 +212,7 @@ fn wall_layer(world: &mut World, vp: [f32; 2], s: f32, shake: Vec2) -> Vec<View>
                         wall.center.y + half.y + shake.y,
                     ],
                 )
-                .background(SKY_DARK)
+                .background(BLOCK)
                 .border(Dp(2.5), INK, Dp(8.0))
                 .hit_passthrough(),
             )
@@ -294,11 +287,8 @@ fn burst_alpha(frac: f32) -> f32 {
     (1.0 - u * u).clamp(0.0, 1.0)
 }
 
-fn pivot_body(world: &mut World) -> Option<(Vec2, f32, Vec2)> {
+fn pivot_body(world: &mut World) -> Option<(Vec2, f32)> {
     let mut q = world.query::<&Pivot>();
     let body = q.iter(world).next()?;
-    let target = world.resource::<InputState>().aim_target;
-    let dir = (target - body.pos).normalize_or_zero();
-    let look = if dir == Vec2::ZERO { Vec2::NEG_Y } else { dir };
-    Some((body.pos, body.charge, look))
+    Some((body.pos, body.charge))
 }

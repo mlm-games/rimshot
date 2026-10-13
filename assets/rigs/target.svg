@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <title>rimshot target</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <ellipse cx="36" cy="64" rx="17" ry="4.2" fill="#2B1A14" fill-opacity="0.25"/>
+    <path d="M14 14 L58 14 L58 58 L14 58 Z" fill="#FF5FA2" stroke="#2B1A14" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M19 19 L53 19 L53 30 L19 30 Z" fill="#FF8AC8" fill-opacity="0.85"/>
+    <circle cx="36" cy="38" r="12" fill="#FFF3DC" stroke="#2B1A14" stroke-width="4"/>
+    <circle cx="36" cy="38" r="5.5" fill="#2B1A14"/>
+  </g>
+</svg>

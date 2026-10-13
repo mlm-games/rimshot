@@ -7,17 +7,17 @@ use super::save::SaveGame;
 
 pub const WORLD: [f32; 2] = [960.0, 540.0];
 
-pub const PIVOT_R: f32 = 18.0;
+pub const PIVOT_R: f32 = 24.0;
 pub const CHARGE_TIME: f32 = 0.60;
 pub const MIN_CHARGE: f32 = 0.20;
 
-pub const SHOT_R: f32 = 6.0;
+pub const SHOT_R: f32 = 7.0;
 pub const SHOT_SPEED: f32 = 900.0;
 pub const SHOT_LIFE: f32 = 3.2;
 pub const SPREAD_MIN: f32 = 0.03;
 pub const SPREAD_MAX: f32 = 0.16;
 
-pub const TARGET_R: f32 = 20.0;
+pub const TARGET_R: f32 = 26.0;
 pub const TARGET_SPEED: f32 = 46.0;
 pub const TARGET_ENTER: f32 = 0.45;
 

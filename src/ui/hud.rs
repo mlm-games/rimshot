@@ -16,8 +16,8 @@ pub fn compose(ui: &SharedUi, s: f32, vp: [f32; 2], sink: &Sink) -> View {
             .align_items(AlignItems::START),
     )
     .child((
-        chip_view("SCORE", &ui.score.to_string(), GOLD, s),
-        chip_view("LEVEL", &ui.level.to_string(), CYAN, s),
+        chip_view("SCORE", &ui.score.to_string(), SAND_LIT, s),
+        chip_view("LEVEL", &ui.level.to_string(), PLAYER, s),
         chip_view("LEFT", &ui.targets_left.to_string(), CREAM, s),
         shots(ui, s),
         chain(ui, s),

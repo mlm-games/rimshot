@@ -4,25 +4,39 @@ use repose_core::text::TextAlign;
 use repose_core::{AlignItems, Dp, JustifyContent, PaddingValues, Sp};
 use repose_ui::{Box as RBox, Spacer, TextStyle as _, ViewExt as _};
 
-pub const INK: Color = Color(0x1E, 0x2A, 0x4A, 0xFF);
-pub const SKY: Color = Color(0x7F, 0xC9, 0xF2, 0xFF);
-pub const SKY_DARK: Color = Color(0x5F, 0xAC, 0xDE, 0xFF);
-pub const CORAL: Color = Color(0xF4, 0x71, 0x6A, 0xFF);
-pub const GOLD: Color = Color(0xFF, 0xC9, 0x3C, 0xFF);
-pub const GOLD_DARK: Color = Color(0xE0, 0x9B, 0x1F, 0xFF);
-pub const CYAN: Color = Color(0x46, 0xC8, 0xF5, 0xFF);
-pub const PINK: Color = Color(0xFF, 0x9E, 0xB1, 0xFF);
-pub const GREEN: Color = Color(0x7B, 0xD8, 0x8F, 0xFF);
-pub const CREAM: Color = Color(0xFF, 0xF8, 0xEA, 0xFF);
-pub const SCRIM: Color = Color(0x1E, 0x2A, 0x4A, 0x66);
-pub const BUTTON_SHADOW: Color = Color(0x1E, 0x2A, 0x4A, 0x33);
-pub const TOUCH_BG: Color = Color(0xFF, 0xF8, 0xEA, 0x99);
-pub const TOUCH_RING: Color = Color(0x1E, 0x2A, 0x4A, 0xFF);
-pub const TOUCH_SHADOW: Color = Color(0x1E, 0x2A, 0x4A, 0x22);
+// Warm sunset / arena sand. Value-structured so the actors are always the
+// brightest, most saturated thing on screen: teal player and red grunt against
+// warm sand, which is the figure/ground separation the old cyan-on-cyan lacked.
+pub const INK: Color = Color(0x2B, 0x1A, 0x14, 0xFF);
+pub const SKY: Color = Color(0xF2, 0xA6, 0x5A, 0xFF);
+pub const SKY_DARK: Color = Color(0xE8, 0x89, 0x4A, 0xFF);
+pub const SAND: Color = Color(0xB9, 0x64, 0x3A, 0xFF);
+pub const SAND_DARK: Color = Color(0x8C, 0x4A, 0x2F, 0xFF);
+pub const SAND_LIT: Color = Color(0xD9, 0x8A, 0x4F, 0xFF);
+pub const BLOCK: Color = Color(0x6E, 0x35, 0x24, 0xFF);
+pub const BLOCK_LIT: Color = Color(0xA2, 0x55, 0x39, 0xFF);
+pub const PLAYER: Color = Color(0x2E, 0xC4, 0xB6, 0xFF);
+pub const PLAYER_DARK: Color = Color(0x1B, 0x8C, 0x84, 0xFF);
+pub const PLAYER_LIT: Color = Color(0x7F, 0xF0, 0xE4, 0xFF);
+pub const GRUNT: Color = Color(0xE8, 0x44, 0x3A, 0xFF);
+pub const GRUNT_DARK: Color = Color(0xA3, 0x24, 0x1D, 0xFF);
+pub const GRUNT_LIT: Color = Color(0xFF, 0x8A, 0x72, 0xFF);
+pub const CORAL: Color = Color(0xFF, 0x5F, 0xA2, 0xFF);
+pub const GOLD: Color = Color(0xFF, 0xE0, 0x66, 0xFF);
+pub const GOLD_DARK: Color = Color(0xD9, 0xA5, 0x1E, 0xFF);
+pub const CYAN: Color = Color(0x7F, 0xF0, 0xE4, 0xFF);
+pub const PINK: Color = Color(0xFF, 0x8A, 0xC8, 0xFF);
+pub const GREEN: Color = Color(0x8B, 0xD9, 0x6E, 0xFF);
+pub const CREAM: Color = Color(0xFF, 0xF3, 0xDC, 0xFF);
+pub const SCRIM: Color = Color(0x2B, 0x1A, 0x14, 0x77);
+pub const BUTTON_SHADOW: Color = Color(0x2B, 0x1A, 0x14, 0x40);
+pub const TOUCH_BG: Color = Color(0xFF, 0xF3, 0xDC, 0x99);
+pub const TOUCH_RING: Color = Color(0x2B, 0x1A, 0x14, 0xFF);
+pub const TOUCH_SHADOW: Color = Color(0x2B, 0x1A, 0x14, 0x2E);
 pub const TOUCH_KNOB: Color = Color(0xFF, 0xFF, 0xFF, 0xFF);
-pub const TOUCH_KNOB_DARK: Color = Color(0xC9, 0xD8, 0xEE, 0xFF);
-pub const TOUCH_CENTER: Color = Color(0x1E, 0x2A, 0x4A, 0xFF);
-pub const HEART_EMPTY: Color = Color(0x1E, 0x2A, 0x4A, 0x33);
+pub const TOUCH_KNOB_DARK: Color = Color(0xE8, 0xC4, 0x9E, 0xFF);
+pub const TOUCH_CENTER: Color = Color(0x2B, 0x1A, 0x14, 0xFF);
+pub const HEART_EMPTY: Color = Color(0x2B, 0x1A, 0x14, 0x3D);
 
 pub const FONT: &str = "Fredoka";
 
@@ -122,6 +136,21 @@ pub fn disc(vp: [f32; 2], s: f32, at: [f32; 2], r: f32, color: Color) -> View {
         )
         .background(color)
         .clip_rounded(Dp(r * s))
+        .hit_passthrough(),
+    )
+    .child(Spacer())
+}
+
+pub fn ring(vp: [f32; 2], s: f32, at: [f32; 2], r: f32, width: f32, color: Color) -> View {
+    RBox(
+        rect(
+            vp,
+            s,
+            [0.0; 4],
+            [at[0] - r, at[1] - r, at[0] + r, at[1] + r],
+        )
+        .border(Dp(width * s), color, Dp(r * s))
+        .background(Color(0, 0, 0, 0))
         .hit_passthrough(),
     )
     .child(Spacer())

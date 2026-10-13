@@ -1,3 +1,3 @@
 fn main() {
-    rimshot::run();
+    rimshot_lib::run();
 }

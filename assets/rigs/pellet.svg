@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
   <title>kickback pellet</title>
   <g id="Layer_1" data-name="Layer 1">
-    <ellipse cx="32" cy="32" rx="11" ry="26" fill="#2B1A14" fill-opacity="0.2" transform="rotate(-45 32 32)"/>
-    <ellipse cx="32" cy="30" rx="9" ry="22" fill="#FFE066" stroke="#2B1A14" stroke-width="5" transform="rotate(-45 32 32)"/>
-    <ellipse cx="27" cy="24" rx="3.2" ry="9" fill="#FFF8DC" fill-opacity="0.9" transform="rotate(-45 32 32)"/>
+    <ellipse cx="40" cy="42" rx="20" ry="11" fill="#2B1A14" fill-opacity="0.2" transform="rotate(-42 40 42)"/>
+    <path d="M20 8 C30 8 40 18 46 27 C52 36 52 46 45 55 C38 64 27 70 18 68 C9 66 4 56 6 46 C8 36 18 26 25 18 C28 15 18 8 20 8 Z" fill="#7FF0E4" stroke="#2B1A14" stroke-width="5"/>
+    <path d="M21 16 C27 17 34 23 38 30 C31 27 24 22 18 19 Z" fill="#FFF8DC"/>
+    <path d="M13 55 C18 49 25 46 32 47 C25 52 18 55 13 55 Z" fill="#2EC4B6"/>
+    <circle cx="38" cy="34" r="7" fill="#FFF8DC"/>
+    <circle cx="36" cy="32" r="2.6" fill="#2B1A14"/>
   </g>
 </svg>

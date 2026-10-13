@@ -24,7 +24,12 @@ path = "src/main.rs"
 # [patch.crates-io] at the bottom of this file.
 repame-sim = "0.3.11"
 repame-shell = "0.3.11"
-repame-audio = "0.3.11"
+# The sound effects are synthesised into WAV in app/audio.rs, so the WAV
+# decoder is the only one this game can ever reach. The default set also
+# bundles flac, mp3 and ogg-vorbis.
+repame-audio = { version = "0.3.11", default-features = false, features = [
+  "symphonia-wav",
+] }
 repame-actors = "0.3.11"
 # Direct dep: bevy derive macros expand to `bevy_ecs::` paths, so every game
 # crate names it explicitly. Must unify with repame-sim's 0.19.
@@ -42,7 +47,6 @@ game-utils = "0.4"
 # Playgama bridge: Poki, CrazyGames, Y8, GameDistribution et al. behind one API,
 # plus offline stand-ins so desktop builds need no cfg soup.
 playgama-bridge = "0.2.0"
-rand = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 log = "0.4"
@@ -55,11 +59,6 @@ env_logger = "0.11"
 [target.'cfg(all(target_family = "wasm", any(target_os = "unknown", target_os = "none")))'.dependencies]
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
-# rand's callers span three semver-incompatible lines; each needs its own
-# wasm randomness backend or the linker drops the shims.
-getrandom = { version = "0.4", features = ["wasm_js"] }
-getrandom_03 = { version = "0.3", features = ["wasm_js"], package = "getrandom" }
-getrandom_02 = { version = "0.2", features = ["js"], package = "getrandom" }
 
 [lints.clippy]
 too_many_arguments = "allow"

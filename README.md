@@ -1,13 +1,13 @@
-# repame web game template
+# Rimshot
 
-One tree, three targets: desktop for development, wasm for Poki and every
-portal the Playgama bridge reaches. The template ships a complete demo game
-(move, collect orbs, run out of clock, watch an ad, revive) so every platform
-hook is wired and testable before real gameplay exists.
+One-input bank-shot arcade. Hold to charge the shot, release to fire it out of
+the pivot at the centre of the arena; the ball caroms off the walls and banks
+into the drifting marks. Clear every mark before the shot budget runs out,
+then pick one upgrade and take the next level.
 
 ```
-Cargo.toml / Cargo.lock      repame 0.3.11 + repose 0.31 from crates.io; commented
-                             [patch.crates-io] block redirects to ../Repos
+Cargo.toml / Cargo.lock      repame 0.3 from crates.io; commented [patch.crates-io]
+                             block redirects to ../Repos
 Trunk.toml / index.html      public_url = "./", so portals can serve from a subpath
 playgama-bridge-config.json  ad placements: game_over (interstitial), revive (rewarded)
 src/
@@ -15,65 +15,45 @@ src/
   app/mod.rs                 the shell: frame loop, input merge, schedule gate, entries
   app/platform.rs            the only file that talks to Playgama (ads, pause, mute, cloud)
   app/audio.rs               procedural sfx, no audio files
-  sim/state.rs               run state machine: menu, playing, break, death panel, revive
+  sim/state.rs               run state machine: menu, playing, break, death, revive, upgrades
+  sim/arena.rs               arena geometry and the wall equations a bank shot bounces off
+  sim/geom.rs                ray/segment maths shared by shots and targets
   sim/platform.rs            headless platform intents, no SDK types
   sim/save.rs                local file (localStorage on wasm) + cloud merge
   rigs.rs                    renamite rig hosts: art layer, playback, placement
-  ui/                        HUD, panels, virtual stick on a 960x540 design grid
-assets/rigs/                 .svg authoring exports, .ren rig sources, Fredoka
-scripts/new-game.sh          copies and renames the template into a new game
+  ui/                        HUD, panels, upgrade cards on a 960x540 design grid
+assets/rigs/                 .svg authoring exports and .ren rig sources, Fredoka
 ```
 
-## Start a new game
+## How a run works
 
-```sh
-scripts/new-game.sh orb-dash "Orb Dash"     # copies to ../orb-dash
-cd ../orb-dash
-cargo run                                    # desktop
-trunk build --release                        # dist/ for the portal
+- **Aim** by holding anywhere; the charge ring and dotted heading show the line.
+- **Release** to fire. Shots are banked, not direct: the pivot sits at the
+  centre, walls ricochet, and every carom keeps the shot alive for a while.
+- **Marks drift.** They enter over `TARGET_ENTER` seconds and wander, so the
+  line you pick is also the line they will have moved off by the time the ball
+  gets there.
+- **Chains pay.** A mark banked while `CHAIN_WINDOW` is still warm multiplies
+  the kill score, so a well-planned line through two marks beats two shots.
+- **Levels ramp.** Level `n` spawns `3 + n` marks (capped) against `10 + 2n`
+  shots; all of them must fall.
+- **Upgrades.** After each clear, pick one of three cards: EXTRA BANK, HEAVY
+  CORE, HOT CORE, LONG LIFE, SPLITTER, CHILLED. Cards draw from a 6-upgrade
+  pool with per-upgrade limits, so the build narrows as the run goes.
+- **Run over** is OUT OF SHOTS, not too slow: one rewarded revive, then the
+  interstitial, then retry. Best score merges with the cloud save.
+
+## Build
+
+```
+cargo run                    # desktop
+trunk build --release        # dist/ for the portal
 ```
 
-## The rules this template encodes
+## Platform contract
 
-- Engine versions come from crates.io, not local paths. To pick up an
-  unreleased fix from `~/Documents/Repos`, uncomment every
-  `[patch.crates-io]` line or none: a half-patched tree puts two copies of
-  the renderer in one binary and sprites vanish.
-- The sim never sees the SDK. Headless tests drive ads by hand; desktop
-  behaves like web minus ads.
-- Breaks have watchdogs (10 s interstitial, 30 s rewarded) so a silent SDK
-  cannot freeze a hosted game. A rewarded ad that pays nothing lands on the
-  death panel without the revive button.
-- `game_ready` fires only after the first playable frame, and gameplay
-  start/stop bracket every run.
-- Editor buttons are Material Symbols ligatures (`pause`, `volume_up`,
-  `menu`); repose bundles and registers the face. Score chips are text.
-
-## Art
-
-Art is renamite rigs, not sprites. `assets/rigs/*.svg` are the authoring
-exports (VectorCraft), `*.ren` is the rig source of truth and what ships via
-`include_str!`, and `src/rigs.rs` hosts each rig through `repame-actors` and
-paints it as a Repose view. Authoring loop:
-
-```sh
-renamite import-svg art.svg --output art.ren   # SVG -> rig
-renamite validate art.ren                      # check it
-renamite pack art.ren                          # only once the published runtime reads it
-```
-
-Pack to `.renb` when the published renamite runtime can read the local
-CLI's binary format; today the text form is what parses, so the template
-ships `.ren`.
-
-House style: flat saturated fields, no gradients; everything wears the same
-ink outline (`INK`, ~3 px at the design grid); the backdrop is a sunburst
-over one sky tone with two hills in the darker sibling tone; characters are
-stickers with a belly patch and two cream eyes. Text is Fredoka Bold, cream
-with an ink glyph stroke on the sky, plain ink on cream cards, always
-`single_line`. To restyle a game, change the colors in `ui/palette.rs` and
-the tints in `src/rigs.rs`.
-
-## Tests
-
-`cargo test` covers the ad verdict state machine.
+The sim never sees the SDK. `sim/platform.rs` queues intents
+(`PlatformRequest`), `app/platform.rs` is the only file that talks to the
+Playgama bridge, and the offline path resolves every request after a timeout so
+a headless run exercises the same lifecycle: loading finished, gameplay
+start/stop, commercial break before retry, rewarded break for the revive.

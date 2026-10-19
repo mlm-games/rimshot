@@ -19,21 +19,18 @@ path = "src/main.rs"
 
 [dependencies]
 # Engine, from crates.io: the published line is the source of truth, so every
-# renderer-state crate unifies to one copy in one binary. To pick up a fix that
-# is in ~/Documents/Repos but not released yet, redirect these through
-# [patch.crates-io] at the bottom of this file.
-repame-sim = "0.3.11"
-repame-shell = "0.3.11"
-# The sound effects are synthesised into WAV in app/audio.rs, so the WAV
-# decoder is the only one this game can ever reach. The default set also
-# bundles flac, mp3 and ogg-vorbis.
-repame-audio = { version = "0.3.11", default-features = false, features = [
-  "symphonia-wav",
-] }
-repame-actors = "0.3.11"
+# renderer-state crate unifies to one copy in one binary.
+repame-sim = "0.3.34"
+repame-shell = "0.3.34"
+# Cues are rendered from the CueSpec tables in app/audio.rs, so nothing is
+# decoded any more and the default codec set (flac, mp3, ogg-vorbis) would be
+# dead weight.
+repame-audio = { version = "0.3.34", default-features = false }
+repame-view2d = "0.3.34"
+repame-save = "0.3.34"
 # Direct dep: bevy derive macros expand to `bevy_ecs::` paths, so every game
-# crate names it explicitly. Must unify with repame-sim's 0.19.
-bevy_ecs = "0.19"
+# crate names it explicitly. Must unify with repame-sim's 0.20.
+bevy_ecs = "0.20"
 # Same glam as repame: shared math types must unify to one version.
 glam = "0.33"
 repose-core = "0.31"
@@ -81,15 +78,3 @@ lto = "thin"
 inherits = "release"
 opt-level = "s"
 strip = "debuginfo"
-
-# Point these at the sibling checkouts to build against unreleased engine code.
-# Keep every repame-* / repose-* entry in the same state (all version, or all
-# path): a half-patched tree lets two copies of the renderer into one binary.
-# [patch.crates-io]
-# repame-sim = { path = "../../../Repos/repame/crates/repame-sim" }
-# repame-shell = { path = "../../../Repos/repame/crates/repame-shell" }
-# repame-actors = { path = "../../../Repos/repame/crates/repame-actors" }
-# repame-audio = { path = "../../../Repos/repame/crates/repame-audio" }
-# repose-core = { path = "../../../Repos/repose/crates/repose-core" }
-# repose-ui = { path = "../../../Repos/repose/crates/repose-ui" }
-# repose-text = { path = "../../../Repos/repose/crates/repose-text" }

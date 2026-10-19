@@ -1,7 +1,6 @@
 pub mod arena;
 pub mod geom;
 pub mod platform;
-pub mod rng;
 pub mod save;
 pub mod state;
 

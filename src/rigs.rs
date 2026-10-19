@@ -1,6 +1,6 @@
 use bevy_ecs::prelude::*;
 use glam::Vec2;
-use repame_actors::{PlayerHostRef, actors_view, host_from_str};
+use repame_view2d::{PlayerHostRef, actors_view, host_from_str};
 use repose_core::RenderContext;
 use repose_core::{
     Alignment,

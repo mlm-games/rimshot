@@ -1,5 +1,6 @@
 use bevy_ecs::prelude::*;
 use glam::Vec2;
+use repame_sim::rng::{Rng as _, SimRng};
 
 use super::arena::{self, Wall};
 use super::platform::Platform;
@@ -254,7 +255,7 @@ pub struct Owned {
 }
 
 impl Owned {
-    fn offer(&mut self, rng: &mut super::rng::Rng) -> Vec<Upgrade> {
+    fn offer(&mut self, rng: &mut SimRng) -> Vec<Upgrade> {
         let pool: Vec<Upgrade> = Upgrade::ALL
             .into_iter()
             .filter(|u| {
@@ -270,7 +271,7 @@ impl Owned {
         let mut out = Vec::with_capacity(3);
         let mut remaining = pool;
         while out.len() < 3 && !remaining.is_empty() {
-            let index = (rng.randf() * remaining.len() as f32) as usize % remaining.len();
+            let index = (rng.unit_f32() * remaining.len() as f32) as usize % remaining.len();
             out.push(remaining.remove(index));
         }
         out
@@ -556,7 +557,7 @@ fn to_death_panel(world: &mut World) {
 }
 
 pub fn offer_upgrades(world: &mut World) {
-    let mut rng = super::rng::Rng::new(0xB1A9 ^ world.resource::<RunState>().level as u64);
+    let mut rng = SimRng::seeded(0xB1A9 ^ world.resource::<RunState>().level as u64);
     let options = world.resource_mut::<Owned>().offer(&mut rng);
     world.resource_mut::<Choice>().options = options;
     world.resource_mut::<Platform>().gameplay_stop();
@@ -709,19 +710,19 @@ pub fn spawn_level(world: &mut World) {
     clear_level(world);
     spawn_pivot(world);
 
-    let mut rng = super::rng::Rng::new(0x7A11 ^ level as u64);
+    let mut rng = SimRng::seeded(0x7A11 ^ level as u64);
     let count = targets_for_level(level);
     for index in 0..count {
-        let angle = rng.range(0.0, std::f32::consts::TAU);
-        let radius = 0.16 + rng.randf() * 0.26;
+        let angle = rng.random_range(0.0..std::f32::consts::TAU);
+        let radius = 0.16 + rng.unit_f32() * 0.26;
         let hp = target_hp(level, index);
         let dir = Vec2::new(angle.cos(), angle.sin());
         world.spawn(Target {
             pos: Vec2::new(field.x * 0.5, field.y * 0.5) + dir * (field.x.min(field.y) * radius),
-            vel: dir * TARGET_SPEED * rng.range(0.6, 1.4),
+            vel: dir * TARGET_SPEED * rng.random_range(0.6_f32..1.4_f32),
             hp,
             max_hp: hp,
-            phase: rng.range(0.0, std::f32::consts::TAU),
+            phase: rng.random_range(0.0..std::f32::consts::TAU),
             entered: 0.0,
             hurt: 0.0,
         });
@@ -881,7 +882,7 @@ mod tests {
         let mut owned = Owned {
             taken: vec![Upgrade::ExtraBank, Upgrade::ExtraBank, Upgrade::ExtraBank],
         };
-        let mut rng = super::super::rng::Rng::new(4);
+        let mut rng = SimRng::seeded(4);
         for _ in 0..12 {
             assert!(!owned.offer(&mut rng).contains(&Upgrade::ExtraBank));
         }
@@ -895,5 +896,18 @@ mod tests {
         run.register_hit();
         assert_eq!(run.chain, 2);
         assert_eq!(run.chain_t, CHAIN_WINDOW, "the window reopens in full");
+    }
+
+    /// Pins the stream the offer is drawn from, `SimRng::seeded(0xB1A9 ^ level)`,
+    /// so a dependency that moves a draw fails here instead of silently
+    /// re-rolling what the player is offered.
+    #[test]
+    fn the_offer_for_the_first_level_is_pinned() {
+        let mut owned = Owned::default();
+        let mut rng = SimRng::seeded(0xB1A9 ^ 1);
+        assert_eq!(
+            owned.offer(&mut rng),
+            vec![Upgrade::Splitter, Upgrade::HotCore, Upgrade::Chilled]
+        );
     }
 }

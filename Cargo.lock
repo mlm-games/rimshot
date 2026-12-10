@@ -4134,7 +4134,7 @@ dependencies = [
  "renamite-player",
  "renamite-render-bridge",
  "repose-canvas",
- "repose-core 0.38.20",
+ "repose-core",
  "web-time",
 ]
 
@@ -4152,7 +4152,7 @@ dependencies = [
  "renamite-geometry",
  "renamite-model",
  "repose-canvas",
- "repose-core 0.38.20",
+ "repose-core",
  "rustc-hash 2.1.4",
  "slotmap",
 ]
@@ -4164,7 +4164,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e0650412916b0873654ee5c5695ffee6646dbb8208a0ff2fd76f4bd7b4066a1"
 dependencies = [
  "kurbo",
- "repose-text 0.38.20",
+ "repose-text",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -4205,7 +4205,7 @@ dependencies = [
  "bevy_ecs",
  "glam",
  "repame-sim",
- "repose-core 0.38.20",
+ "repose-core",
  "serde",
 ]
 
@@ -4253,11 +4253,11 @@ dependencies = [
  "repame-sim",
  "repame-view2d",
  "repame-view3d",
- "repose-app 0.38.20",
- "repose-core 0.38.20",
- "repose-platform 0.38.20",
- "repose-render-wgpu 0.38.20",
- "repose-ui 0.38.20",
+ "repose-app",
+ "repose-core",
+ "repose-platform",
+ "repose-render-wgpu",
+ "repose-ui",
  "wasm-bindgen",
  "web-time",
  "wgpu",
@@ -4293,9 +4293,9 @@ dependencies = [
  "renamite-render-bridge",
  "repame-atlas",
  "repose-canvas",
- "repose-core 0.38.20",
- "repose-render-wgpu 0.38.20",
- "repose-ui 0.38.20",
+ "repose-core",
+ "repose-render-wgpu",
+ "repose-ui",
  "wgpu",
 ]
 
@@ -4311,9 +4311,9 @@ dependencies = [
  "image",
  "log",
  "repame-save",
- "repose-core 0.38.20",
- "repose-render-wgpu 0.38.20",
- "repose-ui 0.38.20",
+ "repose-core",
+ "repose-render-wgpu",
+ "repose-ui",
  "serde",
  "wgpu",
 ]
@@ -4325,22 +4325,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ce908e25d494f9c620f46af513e9c8f8078227b39b1d87175159c8eb08a91b2"
 dependencies = [
  "log",
- "repose-core 0.38.20",
- "repose-text 0.38.20",
- "repose-ui 0.38.20",
- "web-time",
-]
-
-[[package]]
-name = "repose-app"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1bdc9abbb823fffe034f301faf92cb6b13970e1502df70466d6a668d4b5c06b0"
-dependencies = [
- "log",
- "repose-core 0.39.19",
- "repose-text 0.39.19",
- "repose-ui 0.39.19",
+ "repose-core",
+ "repose-text",
+ "repose-ui",
  "web-time",
 ]
 
@@ -4352,8 +4339,8 @@ checksum = "72715f5e007554471deb57b0ac375102c5351f2db46a7965df05b6bb0965dd94"
 dependencies = [
  "lyon_path",
  "lyon_tessellation",
- "repose-core 0.38.20",
- "repose-ui 0.38.20",
+ "repose-core",
+ "repose-ui",
 ]
 
 [[package]]
@@ -4365,24 +4352,9 @@ dependencies = [
  "accesskit",
  "log",
  "parking_lot",
- "repose-macros 0.38.20",
+ "repose-macros",
  "rustc-hash 2.1.4",
  "serde",
- "taffy",
- "web-time",
-]
-
-[[package]]
-name = "repose-core"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d5645850b3ec3edc02768a61bb5e3f1a315726b1a0901e6d1edaff8f39caaf7"
-dependencies = [
- "accesskit",
- "log",
- "parking_lot",
- "repose-macros 0.39.19",
- "rustc-hash 2.1.4",
  "taffy",
  "web-time",
 ]
@@ -4393,18 +4365,7 @@ version = "0.38.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0cb2045c45630757c04b20f7750cc1e868967f91f75ea14a859a4bc7b089dfb1"
 dependencies = [
- "repose-core 0.38.20",
- "web-time",
- "web-workers",
-]
-
-[[package]]
-name = "repose-devtools"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eaaf978e9cb454b53f367029032603b69d3ebfa8f990b890eac8818681da693e"
-dependencies = [
- "repose-core 0.39.19",
+ "repose-core",
  "web-time",
  "web-workers",
 ]
@@ -4421,38 +4382,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "repose-macros"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5afa884f37b1413fd6761328729fe2192026a5249481ddf6023730645aff4325"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "repose-navigation"
 version = "0.38.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf2254bb59d6538cdb13d3fd2446aa7267b4508db36a5566b7a312641a2174b9"
 dependencies = [
  "log",
- "repose-core 0.38.20",
- "repose-ui 0.38.20",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "repose-navigation"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb0225576308920b25047d3d989b3d9d11952a27c5fe006ee923fea0167c0bea"
-dependencies = [
- "log",
- "repose-core 0.39.19",
- "repose-ui 0.39.19",
+ "repose-core",
+ "repose-ui",
  "serde",
  "serde_json",
 ]
@@ -4476,49 +4413,13 @@ dependencies = [
  "image",
  "log",
  "pollster 1.0.3",
- "repose-app 0.38.20",
- "repose-core 0.38.20",
- "repose-devtools 0.38.20",
- "repose-navigation 0.38.20",
- "repose-render-wgpu 0.38.20",
- "repose-text 0.38.20",
- "repose-ui 0.38.20",
- "rlobkit-app-events",
- "rustc-hash 2.1.4",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
- "wgpu",
- "winit",
-]
-
-[[package]]
-name = "repose-platform"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf6da7af17d0ea087c16882be9fc2df8aa1cc3069e004dec07947fe1f6237896"
-dependencies = [
- "accesskit",
- "accesskit_winit",
- "anyhow",
- "clipawl",
- "console_error_panic_hook",
- "console_log",
- "env_logger",
- "getrandom 0.3.4",
- "image",
- "jni",
- "jni-min-helper",
- "log",
- "pollster 1.0.3",
- "repose-app 0.39.19",
- "repose-core 0.39.19",
- "repose-devtools 0.39.19",
- "repose-navigation 0.39.19",
- "repose-render-wgpu 0.39.19",
- "repose-text 0.39.19",
- "repose-ui 0.39.19",
+ "repose-app",
+ "repose-core",
+ "repose-devtools",
+ "repose-navigation",
+ "repose-render-wgpu",
+ "repose-text",
+ "repose-ui",
  "rlobkit-app-events",
  "rustc-hash 2.1.4",
  "wasm-bindgen",
@@ -4542,30 +4443,8 @@ dependencies = [
  "lyon_path",
  "lyon_tessellation",
  "pollster 1.0.3",
- "repose-core 0.38.20",
- "repose-text 0.38.20",
- "web-time",
- "web-workers",
- "wesl",
- "wgpu",
- "winit",
-]
-
-[[package]]
-name = "repose-render-wgpu"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63971478adcf76192596b0576c1f7ffd979a547aa8a0996f1c3d3e614897954c"
-dependencies = [
- "anyhow",
- "bytemuck",
- "image",
- "log",
- "lyon_path",
- "lyon_tessellation",
- "pollster 1.0.3",
- "repose-core 0.39.19",
- "repose-text 0.39.19",
+ "repose-core",
+ "repose-text",
  "web-time",
  "web-workers",
  "wesl",
@@ -4594,26 +4473,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "repose-text"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e2f207574ded7b3e4410c78b5b5634e259507416f65d8ee93a7326348d9cfd1"
-dependencies = [
- "font-awl",
- "js-sys",
- "log",
- "parley",
- "rapidhash",
- "skrifa",
- "swash",
- "unicode-segmentation",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "zeno",
-]
-
-[[package]]
 name = "repose-tree"
 version = "0.38.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4621,22 +4480,7 @@ checksum = "998004f2feff94c198e9e292a88bc36d0b8cfc5573ecd2a025999e0db5934b0c"
 dependencies = [
  "log",
  "rapidhash",
- "repose-core 0.38.20",
- "rustc-hash 2.1.4",
- "slotmap",
- "smallvec",
- "taffy",
-]
-
-[[package]]
-name = "repose-tree"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "073fd14b6fa5f2af50f11cacc3353f7066e8a67e3372b10cdfee8cc48a8cfd15"
-dependencies = [
- "log",
- "rapidhash",
- "repose-core 0.39.19",
+ "repose-core",
  "rustc-hash 2.1.4",
  "slotmap",
  "smallvec",
@@ -4650,26 +4494,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1cfc9bb2bb17b08a153e40e757f1dae1e6e7d4a2d3fffb64f42a73d7c81bc76d"
 dependencies = [
  "log",
- "repose-core 0.38.20",
- "repose-text 0.38.20",
- "repose-tree 0.38.20",
- "rustc-hash 2.1.4",
- "taffy",
- "unicode-segmentation",
- "web-time",
- "webbrowser",
-]
-
-[[package]]
-name = "repose-ui"
-version = "0.39.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a33f6a33269d550e8c3cb2e07c8f9d4d18658b836db8f2b63c4cdcf63dae918"
-dependencies = [
- "log",
- "repose-core 0.39.19",
- "repose-text 0.39.19",
- "repose-tree 0.39.19",
+ "repose-core",
+ "repose-text",
+ "repose-tree",
  "rustc-hash 2.1.4",
  "taffy",
  "unicode-segmentation",
@@ -4693,10 +4520,10 @@ dependencies = [
  "repame-shell",
  "repame-sim",
  "repame-view2d",
- "repose-core 0.39.19",
- "repose-platform 0.39.19",
- "repose-text 0.39.19",
- "repose-ui 0.39.19",
+ "repose-core",
+ "repose-platform",
+ "repose-text",
+ "repose-ui",
  "serde",
  "serde_json",
  "wasm-bindgen",

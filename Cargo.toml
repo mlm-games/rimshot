@@ -33,12 +33,12 @@ repame-save = "0.3.48"
 bevy_ecs = "0.20"
 # Same glam as repame: shared math types must unify to one version.
 glam = "0.33"
-repose-core = "0.39"
-repose-ui = "0.39"
-repose-text = "0.39"
+repose-core = "0.38"
+repose-ui = "0.38"
+repose-text = "0.38"
 # The lifecycle listener (foreground/background) the shell needs to mute on
 # mobile.
-repose-platform = "0.39"
+repose-platform = "0.38"
 # Cloud save, high score merge, and the wasm localStorage shim.
 game-utils = "0.4"
 # Playgama bridge: Poki, CrazyGames, Y8, GameDistribution et al. behind one API,
